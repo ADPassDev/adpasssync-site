@@ -24,8 +24,8 @@
   });
   document.getElementById('portal-btn').addEventListener('click', openBillingPortal);
 
-  // Must match the Paddle price (PADDLE_PRICE_ID): $5 per user per year.
-  // Paddle's checkout shows the final amount, with any tax.
+  // Must match the Dodo product (DODO_PRODUCT_ID): $5 per user per year.
+  // Dodo's checkout shows the final amount, with any tax.
   const UNIT_PRICE_USD = 5;
   let billing = null;
   let pendingUsers = null;
@@ -59,9 +59,19 @@
 
     loading.classList.add('hidden');
     content.classList.remove('hidden');
+
+    // Back from Dodo's hosted checkout (its return_url).
+    const params = new URLSearchParams(location.search);
+    if (params.get('checkout') === 'done') {
+      history.replaceState(null, '', location.pathname);
+      if (!(billing.subscription && billing.subscription.live)) {
+        showAlert('success', 'Thanks! Your payment is being confirmed and your license updated; this takes a few seconds.');
+        waitForBilling(function (b) { return !!(b.subscription && b.subscription.live); });
+      }
+    }
   }
 
-  // ---- Plan and billing (Paddle) ----
+  // ---- Plan and billing (Dodo Payments) ----
 
   function renderBilling(b) {
     billing = b;
@@ -74,7 +84,7 @@
       const yearly = money(sub.quantity * UNIT_PRICE_USD);
       html = '<p><span class="badge professional">professional</span> ' +
         escapeText(String(sub.quantity)) + ' active AD users, ' + escapeText(yearly) + ' per year.</p>';
-      if (sub.status === 'past_due') {
+      if (sub.status === 'past_due' || sub.status === 'on_hold') {
         html += '<div class="alert error" style="margin-top:1rem">Your last renewal payment didn\'t go through. ' +
           'Update your payment method under Manage billing' +
           (sub.paid_through ? '; your license runs until ' + escapeText(day(sub.paid_through)) : '') + '.</div>';
@@ -98,13 +108,13 @@
 
     const live = !!(sub && sub.live);
     show('buy-form', b.enabled && !live);
-    // Paddle can't restart a cancelled subscription: a returning customer
-    // starts a new one, and a new yearly term, from today.
+    // A cancelled subscription isn't restarted: a returning customer starts
+    // a new one, and a new yearly term, from today.
     document.getElementById('buy-btn').textContent = sub ? 'Subscribe again' : 'Upgrade';
     show('manage-block', b.enabled && live);
     show('purchase-form', !b.enabled);
     if (live) document.getElementById('users-new').value = String(sub.quantity);
-    // A past_due subscription can't change users until the payment is sorted.
+    // A subscription on hold can't change users until the payment is sorted.
     document.getElementById('users-form').classList.toggle('hidden', !(sub && sub.status === 'active'));
     showBuyTotal();
   }
@@ -136,37 +146,15 @@
             : 'Checkout is unavailable right now. Please try again shortly.');
         return;
       }
-      const paddle = await loadPaddle();
-      paddle.Checkout.open({ transactionId: data.transaction_id, settings: { displayMode: 'overlay', locale: 'en' } });
+      // Dodo's hosted checkout; it sends the customer back here afterwards.
+      location.href = data.checkout_url;
+      return;
     } catch (err) {
       console.error(err);
       showAlert('error', 'Could not open checkout. Please try again.');
     } finally {
       btn.disabled = false;
       btn.textContent = billing && billing.subscription ? 'Subscribe again' : 'Upgrade';
-    }
-  }
-
-  // Paddle.js is loaded only when someone starts a checkout.
-  function loadPaddle() {
-    if (window.Paddle && window.Paddle.Initialized) return Promise.resolve(window.Paddle);
-    return new Promise(function (resolve, reject) {
-      const s = document.createElement('script');
-      s.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
-      s.onload = function () {
-        if (billing.environment === 'sandbox') window.Paddle.Environment.set('sandbox');
-        window.Paddle.Initialize({ token: billing.client_token, eventCallback: onPaddleEvent });
-        resolve(window.Paddle);
-      };
-      s.onerror = function () { reject(new Error('Paddle.js failed to load')); };
-      document.head.appendChild(s);
-    });
-  }
-
-  function onPaddleEvent(ev) {
-    if (ev && ev.name === 'checkout.completed') {
-      showAlert('success', 'Payment received. Your license is being updated; this takes a few seconds.');
-      waitForBilling(function (b) { return !!(b.subscription && b.subscription.live); });
     }
   }
 
@@ -247,7 +235,7 @@
     }
   }
 
-  // Paddle tells the site about payments by webhook, a moment after the
+  // Dodo tells the site about payments by webhook, a moment after the
   // checkout itself; poll until the change shows, then redraw everything.
   async function waitForBilling(done) {
     for (let i = 0; i < 20; i++) {
@@ -267,7 +255,7 @@
     return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(usd);
   }
 
-  // Paddle amounts are strings in the currency's smallest unit.
+  // Dodo amounts are in the currency's smallest unit (sent here as strings).
   function minorUnits(amount, currency) {
     const digits = new Intl.NumberFormat(undefined, { style: 'currency', currency: currency }).resolvedOptions().maximumFractionDigits;
     return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency })

@@ -74,13 +74,13 @@
 	//   LICENSE_PRIVATE_KEY  PKCS8 PEM RSA private key used to sign licenses
 	//   LICENSE_PUBLIC_KEY   matching SPKI PEM public key (shipped with installer)
 	//   RESEND_API_KEY       optional: Resend API key for magic-link email
-	//   PADDLE_API_KEY       Paddle API key (server-side; see PADDLE_ENV)
-	//   PADDLE_WEBHOOK_SECRET  secret key of the Paddle notification
-	//                        destination pointing at /api/paddle/webhook
-	//   PADDLE_SANDBOX_TESTERS  while PADDLE_ENV is "sandbox": the only
-	//                        accounts (comma-separated emails) that can buy.
-	//                        Sandbox checkouts take Paddle's public test
-	//                        cards, so nobody else gets one on the live site.
+	//   DODO_API_KEY         Dodo Payments API key (server-side; see DODO_ENV)
+	//   DODO_WEBHOOK_SECRET  signing secret (whsec_...) of the Dodo webhook
+	//                        endpoint pointing at /api/dodo/webhook
+	//   DODO_TESTERS         while DODO_ENV is "test": the only accounts
+	//                        (comma-separated emails) that can buy. Test-mode
+	//                        checkouts take Dodo's public test cards, so
+	//                        nobody else gets one on the live site.
 	"vars": {
 		"PUBLIC_BASE_URL": "https://adpasssync.com",
 		"ADMIN_EMAILS": "admin@adpasssync.com",
@@ -105,16 +105,15 @@
 		"HASHDB_BLOOM_KEY": "current/hashdb.bin",
 		"HASHDB_SHA256_KEY": "current/hashdb.sha256",
 		"HASHDB_META_KEY": "current/hashdb.json",
-		// Paddle Billing. "sandbox" or "production"; the API key, client-side
-		// token and price must all come from that same environment. Leave
-		// PADDLE_PRICE_ID or PADDLE_CLIENT_TOKEN empty to turn self-service
-		// purchasing off (the dashboard falls back to quote requests). It's
-		// also off while the PADDLE_API_KEY or PADDLE_WEBHOOK_SECRET secret
-		// is missing, so payments can't be taken that never become licenses.
-		"PADDLE_ENV": "sandbox",
-		// The Professional price: $5 per user per year, quantity 51-100000.
-		"PADDLE_PRICE_ID": "pri_01m7jnkyxt9yncyv9ap0qanw96",
-		// Client-side token for Paddle.js (public by design).
-		"PADDLE_CLIENT_TOKEN": "test_bc00da8643d20aa7af512288191"
+		// Dodo Payments. "test" or "live"; the API key, webhook secret and
+		// product must all come from that same mode. Leave DODO_PRODUCT_ID
+		// empty to turn self-service purchasing off (the dashboard falls back
+		// to quote requests). It's also off while the DODO_API_KEY or
+		// DODO_WEBHOOK_SECRET secret is missing, so payments can't be taken
+		// that never become licenses.
+		"DODO_ENV": "test",
+		// The Professional product: a yearly subscription at $5 per unit
+		// (user). Fill in the pdt_... ID from the Dodo dashboard; see DODO.md.
+		"DODO_PRODUCT_ID": ""
 	}
 }

@@ -168,7 +168,7 @@
 
     if (data.subscriptions && data.subscriptions.length) {
       const when = function (t) { return t ? escapeText(new Date(t * 1000).toLocaleDateString()) : '—'; };
-      html += '<h2 style="margin-top:1.5rem">Paddle subscriptions</h2><table><thead><tr>' +
+      html += '<h2 style="margin-top:1.5rem">Dodo Payments subscriptions</h2><table><thead><tr>' +
         '<th>Subscription</th><th>Status</th><th>Users</th><th>Paid through</th><th>Cancels</th><th>Refunded</th>' +
         '</tr></thead><tbody>';
       for (const s of data.subscriptions) {
@@ -182,8 +182,8 @@
         '</tr>';
       }
       html += '</tbody></table><p class="muted" style="margin-top:0.5rem;font-size:0.85rem">' +
-        'Paddle sets the entitlement of customers with a paid subscription; saving one here is ' +
-        'overwritten by the next Paddle event.</p>';
+        'Dodo Payments sets the entitlement of customers with a paid subscription; saving one here is ' +
+        'overwritten by the next Dodo event.</p>';
     }
     if (data.hashdb_key) {
       html += '<dl class="kv" style="margin-top:1rem"><dt>Bloom filter key</dt><dd class="mono">' +

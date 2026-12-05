@@ -115,7 +115,7 @@ admin.get('/customer/:id', async (c) => {
   const license = await getActiveLicenseForCustomer(c.env.DB, id);
   const downloads = await listDownloadsForCustomer(c.env.DB, id, 50);
   const subscriptions = await c.env.DB.prepare(
-    'SELECT * FROM paddle_subscriptions WHERE customer_id = ?1 ORDER BY created_at DESC',
+    'SELECT * FROM dodo_subscriptions WHERE customer_id = ?1 ORDER BY created_at DESC',
   )
     .bind(id)
     .all();
