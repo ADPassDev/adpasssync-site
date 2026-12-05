@@ -153,9 +153,10 @@ Before switching:
   `adpasssync.com`. Dodo reviews the site for pricing, terms, a privacy policy
   and a refund policy. They're at `/legal/terms.html`,
   `/legal/refund-policy.html`, `/legal/privacy.html` and `/legal/eula.html`,
-  linked from every page's footer. **They still name Paddle as reseller and
-  merchant of record and must be updated for Dodo Payments before going
-  live.**
+  linked from every page's footer, and name Dodo Payments as reseller and
+  merchant of record. Dodo publishes no buyer terms or registered entity
+  name to cite, so the pages don't link to any; add them if Dodo gives you
+  wording during verification.
 
 Then:
 
