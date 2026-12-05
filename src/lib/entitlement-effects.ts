@@ -1,5 +1,5 @@
 // What follows a change to a customer's entitlement, wherever it came from (a
-// Paddle webhook, an admin edit, a quote request marked paid): a new license
+// Dodo Payments webhook, an admin edit, a quote request marked paid): a new license
 // file for their registered installation, their full bloom filter key brought
 // in line, and, if asked, an email saying the license is ready.
 
