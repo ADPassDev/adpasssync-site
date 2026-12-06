@@ -224,129 +224,33 @@
         .feature-list li strong { font-weight: 600; }
         .feature-list li span.txt { color: var(--text-muted); }
 
-        /* ===== MOCKUP PRIMITIVES ===== */
-        .mock {
-            background: var(--bg-card); border: 1px solid var(--border);
-            border-radius: 14px; overflow: hidden;
+        /* ===== PRODUCT SCREENSHOTS ===== */
+        /* Real captures of the product, shown as taken. The product UI is
+           light, so the frame is too. */
+        .shot { margin: 0; }
+        .shot img {
+            display: block; width: 100%; height: auto;
+            background: #f8fafc; border: 1px solid var(--border);
+            border-radius: 12px;
             box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
         }
-        .mock-glow { position: relative; }
-        .mock-glow::before {
-            content: ''; position: absolute; inset: -1px;
-            background: radial-gradient(circle at 30% 0%, var(--accent-glow), transparent 70%);
-            border-radius: 16px; z-index: -1; pointer-events: none;
+        .shot a { display: block; border-radius: 12px; }
+        .shot a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        .shot figcaption {
+            margin-top: 0.85rem; text-align: center;
+            font-size: 0.78rem; color: var(--text-dim);
         }
-        /* browser chrome */
-        .mock-bar {
-            display: flex; align-items: center; gap: 0.45rem;
-            padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--border);
-            background: rgba(255,255,255,0.02);
-        }
-        .mock-dot { width: 11px; height: 11px; border-radius: 50%; }
-        .mock-dot.r { background: #ef4444; } .mock-dot.y { background: #f59e0b; } .mock-dot.g { background: #10b981; }
-        .mock-url {
-            margin-left: 0.75rem; flex: 1; font-size: 0.72rem; color: var(--text-dim);
-            background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
-            padding: 0.25rem 0.7rem; display: flex; align-items: center; gap: 0.4rem;
-        }
-        .mock-url .lock { color: var(--green); font-size: 0.7rem; }
-        .mock-body { padding: 1.75rem; }
+        .shot-narrow { max-width: 440px; margin: 0 auto; }
+        .shot-narrow.shot-tall { max-width: 360px; }
+        .feature-row.wide-right { grid-template-columns: 5fr 7fr; gap: 3rem; }
+        .feature-row.wide-left { grid-template-columns: 7fr 5fr; gap: 3rem; }
 
-        /* generic form field mockup */
-        .mf-label { font-size: 0.72rem; color: var(--text-muted); margin: 0.9rem 0 0.35rem; font-weight: 500; }
-        .mf-input {
-            background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-            padding: 0.65rem 0.8rem; font-size: 0.82rem; color: var(--text);
-            display: flex; align-items: center; justify-content: space-between;
-        }
-        .mf-input.focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
-        .mf-input .dots { letter-spacing: 0.18em; color: var(--text-muted); }
-        .mf-input .eye { color: var(--text-dim); font-size: 0.85rem; }
+        /* button inside the phone illustration */
         .mf-btn {
             margin-top: 1.2rem; background: var(--accent); color: #fff;
             text-align: center; padding: 0.7rem; border-radius: 8px;
             font-size: 0.85rem; font-weight: 600;
         }
-        .mf-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.25rem; }
-        .mf-sub { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.4rem; }
-        .mf-logo {
-            display: inline-flex; align-items: center; gap: 0.45rem;
-            font-size: 0.85rem; font-weight: 700; margin-bottom: 1.1rem;
-        }
-        .mf-logo .lg { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--accent), var(--purple)); display:inline-block; }
-
-        /* password strength meter */
-        .mf-meter { display: flex; gap: 4px; margin-top: 0.6rem; }
-        .mf-meter span { height: 4px; flex: 1; border-radius: 2px; background: var(--border); }
-        .mf-meter span.on { background: var(--green); }
-        .mf-rules { margin-top: 0.7rem; font-size: 0.7rem; }
-        .mf-rules div { display: flex; align-items: center; gap: 0.4rem; color: var(--text-muted); padding: 0.12rem 0; }
-        .mf-rules .ok { color: var(--green); }
-        .mf-rules .bad { color: var(--red); }
-
-        /* MFA step chip row */
-        .mf-steps { display: flex; gap: 0.5rem; margin-bottom: 1.1rem; }
-        .mf-steps .step {
-            flex: 1; text-align: center; font-size: 0.68rem; padding: 0.35rem;
-            border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--text-dim);
-        }
-        .mf-steps .step.active { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
-        .mf-steps .step.done { color: var(--green); border-color: rgba(16,185,129,0.4); }
-
-        /* OTP boxes */
-        .otp-row { display: flex; gap: 0.5rem; justify-content: center; margin: 1rem 0; }
-        .otp-row .box {
-            width: 38px; height: 46px; border-radius: 8px; background: var(--bg);
-            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
-            font-size: 1.2rem; font-weight: 700;
-        }
-        .otp-row .box.fill { border-color: var(--accent); color: var(--text); }
-        .otp-row .box.cursor { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
-
-        /* QR code (CSS grid) */
-        .qr {
-            width: 130px; height: 130px; padding: 8px; background: #fff; border-radius: 10px;
-            display: grid; grid-template-columns: repeat(11, 1fr); grid-template-rows: repeat(11, 1fr);
-            gap: 1px;
-        }
-        .qr i { background: #0a0e1a; border-radius: 1px; }
-        .qr i.off { background: transparent; }
-
-        /* policy rule list */
-        .pol-row {
-            display: flex; align-items: center; gap: 0.75rem;
-            padding: 0.7rem 0.8rem; border-bottom: 1px solid var(--border);
-            font-size: 0.8rem;
-        }
-        .pol-row:last-child { border-bottom: none; }
-        .pol-row .ico { width: 26px; height: 26px; border-radius: 7px; background: var(--bg); display:flex; align-items:center; justify-content:center; font-size: 0.85rem; flex-shrink: 0; }
-        .pol-row .nm { flex: 1; }
-        .pol-row .nm small { display: block; color: var(--text-dim); font-size: 0.68rem; font-weight: 400; }
-        .pol-row .val { color: var(--text-muted); font-size: 0.72rem; }
-        /* toggle */
-        .toggle { width: 34px; height: 19px; border-radius: 20px; background: var(--green); position: relative; flex-shrink: 0; }
-        .toggle.off { background: var(--border); }
-        .toggle::after { content: ''; position: absolute; top: 2px; right: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff; }
-        .toggle.off::after { right: auto; left: 2px; background: var(--text-dim); }
-
-        /* dashboard stat cards */
-        .dash-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
-        .dash-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem; }
-        .dash-stat .k { font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
-        .dash-stat .v { font-size: 1.45rem; font-weight: 800; margin-top: 0.15rem; }
-        .dash-stat .d { font-size: 0.68rem; margin-top: 0.1rem; }
-        .dash-stat .d.up { color: var(--green); }
-        .dash-stat .d.dn { color: var(--orange); }
-        .dash-bars { display: flex; align-items: flex-end; gap: 5px; height: 64px; padding: 0.5rem 0.2rem 0; }
-        .dash-bars i { flex: 1; background: linear-gradient(180deg, var(--accent), rgba(59,130,246,0.25)); border-radius: 3px 3px 0 0; }
-        .dash-table { margin-top: 0.9rem; }
-        .dash-tr { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0; border-top: 1px solid var(--border); font-size: 0.72rem; }
-        .dash-av { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--purple)); flex-shrink: 0; font-size: 0.6rem; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff; }
-        .dash-tr .who { flex: 1; }
-        .dash-tr .who small { display: block; color: var(--text-dim); font-size: 0.64rem; }
-        .pill { font-size: 0.62rem; padding: 0.12rem 0.5rem; border-radius: 20px; font-weight: 600; }
-        .pill.green { background: var(--green-glow); color: var(--green); }
-        .pill.blue { background: var(--accent-glow); color: var(--accent); }
 
         /* phone frame */
         .phone {
@@ -477,7 +381,7 @@
             .nav-toggle { display: block; }
         }
         @media (max-width: 880px) {
-            .feature-row { grid-template-columns: 1fr; gap: 2rem; }
+            .feature-row, .feature-row.wide-right, .feature-row.wide-left { grid-template-columns: 1fr; gap: 2rem; }
             .feature-row.reversed .feature-copy { order: 1; }
             .feature-row.reversed .feature-visual { order: 2; }
             .feature-row + .feature-row { margin-top: 4.5rem; }
@@ -597,68 +501,20 @@
                 </ul>
             </div>
             <div class="feature-visual">
-                <div class="mock mock-glow">
-                    <div class="mock-bar">
-                        <span class="mock-dot r"></span><span class="mock-dot y"></span><span class="mock-dot g"></span>
-                        <span class="mock-url"><span class="lock">&#128274;</span> reset.acme.local/portal</span>
-                    </div>
-                    <div class="mock-body">
-                        <div class="mf-logo"><span class="lg"></span> ADPassSync</div>
-                        <div class="mf-steps">
-                            <div class="step done">&#10003; Identity</div>
-                            <div class="step done">&#10003; MFA</div>
-                            <div class="step active">New password</div>
-                        </div>
-                        <div class="mf-title">Set a new password</div>
-                        <div class="mf-sub">Signed in as <strong>jchen@acme.local</strong></div>
-                        <div class="mf-label">New password</div>
-                        <div class="mf-input focus"><span class="dots">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span><span class="eye">&#128065;</span></div>
-                        <div class="mf-meter"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div>
-                        <div class="mf-rules">
-                            <div><span class="ok">&#10003;</span> At least 14 characters</div>
-                            <div><span class="ok">&#10003;</span> Upper, lower, number &amp; symbol</div>
-                            <div><span class="ok">&#10003;</span> Not found in any known breach</div>
-                        </div>
-                        <div class="mf-label">Confirm password</div>
-                        <div class="mf-input"><span class="dots">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span></div>
-                        <div class="mf-btn">Update password &#8594;</div>
-                    </div>
-                </div>
+                <figure class="shot shot-narrow">
+                    <img src="img/product/reset-verify.png" width="525" height="736" loading="lazy" decoding="async" alt="ADPassSync self-service portal, Reset Password step 2 of 3: the user enters a verification code before choosing a new password.">
+                    <figcaption>Self-service portal &mdash; verifying identity before a reset</figcaption>
+                </figure>
             </div>
         </div>
 
         <!-- 2. MFA (reversed) -->
         <div class="feature-row reversed">
             <div class="feature-visual">
-                <div class="mock mock-glow">
-                    <div class="mock-bar">
-                        <span class="mock-dot r"></span><span class="mock-dot y"></span><span class="mock-dot g"></span>
-                        <span class="mock-url"><span class="lock">&#128274;</span> reset.acme.local/enroll</span>
-                    </div>
-                    <div class="mock-body" style="text-align:center;">
-                        <div class="mf-logo" style="justify-content:center;"><span class="lg"></span> ADPassSync</div>
-                        <div class="mf-title">Enroll authenticator app</div>
-                        <div class="mf-sub" style="margin-bottom:1rem;">Scan the QR code, then enter the 6-digit code.</div>
-                        <div class="qr" style="margin:0 auto 1rem;">
-                            <i></i><i></i><i></i><i class="off"></i><i></i><i class="off"></i><i class="off"></i><i></i><i></i><i></i><i></i>
-                            <i></i><i class="off"></i><i></i><i class="off"></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i></i><i></i>
-                            <i></i><i class="off"></i><i></i><i class="off"></i><i class="off"></i><i></i><i></i><i class="off"></i><i></i><i class="off"></i><i></i>
-                            <i></i><i></i><i></i><i></i><i></i><i class="off"></i><i></i><i></i><i class="off"></i><i></i><i></i>
-                            <i class="off"></i><i class="off"></i><i class="off"></i><i></i><i class="off"></i><i></i><i class="off"></i><i class="off"></i><i></i><i class="off"></i><i></i>
-                            <i></i><i class="off"></i><i></i><i class="off"></i><i></i><i class="off"></i><i></i><i></i><i class="off"></i><i></i><i class="off"></i>
-                            <i></i><i></i><i class="off"></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i></i><i class="off"></i><i></i>
-                            <i></i><i class="off"></i><i></i><i class="off"></i><i class="off"></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i>
-                            <i></i><i></i><i></i><i></i><i></i><i class="off"></i><i></i><i class="off"></i><i></i><i class="off"></i><i></i>
-                            <i class="off"></i><i class="off"></i><i></i><i class="off"></i><i></i><i></i><i></i><i class="off"></i><i></i><i></i><i class="off"></i>
-                            <i></i><i></i><i></i><i class="off"></i><i></i><i class="off"></i><i></i><i></i><i class="off"></i><i></i><i></i>
-                        </div>
-                        <div class="otp-row">
-                            <div class="box fill">4</div><div class="box fill">8</div><div class="box fill">2</div>
-                            <div class="box fill">9</div><div class="box cursor">1</div><div class="box"></div>
-                        </div>
-                        <div class="mf-btn">Verify &amp; enable MFA</div>
-                    </div>
-                </div>
+                <figure class="shot shot-narrow shot-tall">
+                    <img src="img/product/mfa-enroll.png" width="525" height="1098" loading="lazy" decoding="async" alt="ADPassSync self-service portal, MFA Enrollment: choose an authenticator app, a security key or passkey, or security questions.">
+                    <figcaption>Self-service portal &mdash; enrolling a verification method</figcaption>
+                </figure>
             </div>
             <div class="feature-copy">
                 <div class="feature-badge green">&#128737;</div>
@@ -675,7 +531,7 @@
         </div>
 
         <!-- 3. Password Policy Engine -->
-        <div class="feature-row">
+        <div class="feature-row wide-right">
             <div class="feature-copy">
                 <div class="feature-badge purple">&#128220;</div>
                 <div class="eyebrow">Password Policy Engine</div>
@@ -689,22 +545,10 @@
                 </ul>
             </div>
             <div class="feature-visual">
-                <div class="mock mock-glow">
-                    <div class="mock-bar">
-                        <span class="mock-dot r"></span><span class="mock-dot y"></span><span class="mock-dot g"></span>
-                        <span class="mock-url"><span class="lock">&#128274;</span> admin.acme.local/policy</span>
-                    </div>
-                    <div class="mock-body" style="padding:0.5rem 0.5rem 1rem;">
-                        <div style="padding:0.85rem 1rem 0.4rem; font-weight:700; font-size:0.9rem;">Password Policy &mdash; Default</div>
-                        <div class="pol-row"><span class="ico">&#128207;</span><span class="nm">Minimum length<small>Reject passwords shorter than the limit</small></span><span class="val">14 chars</span><span class="toggle"></span></div>
-                        <div class="pol-row"><span class="ico">&#128290;</span><span class="nm">Character complexity<small>Upper, lower, number &amp; symbol</small></span><span class="val">3 of 4</span><span class="toggle"></span></div>
-                        <div class="pol-row"><span class="ico">&#128214;</span><span class="nm">Dictionary words<small>Block common dictionary terms</small></span><span class="val">On</span><span class="toggle"></span></div>
-                        <div class="pol-row"><span class="ico">&#9000;</span><span class="nm">Keyboard patterns<small>qwerty, asdf, 12345&hellip;</small></span><span class="val">On</span><span class="toggle"></span></div>
-                        <div class="pol-row"><span class="ico">&#128257;</span><span class="nm">Character repetition<small>Limit repeated/sequential runs</small></span><span class="val">Max 3</span><span class="toggle"></span></div>
-                        <div class="pol-row"><span class="ico">&#128100;</span><span class="nm">Username inclusion<small>Reject passwords containing the username</small></span><span class="val">On</span><span class="toggle"></span></div>
-                        <div class="pol-row"><span class="ico">&#128203;</span><span class="nm">Custom blocklist<small>Company names &amp; seasonal terms</small></span><span class="val">42 terms</span><span class="toggle off"></span></div>
-                    </div>
-                </div>
+                <figure class="shot">
+                    <a href="img/product/policy-rules.png" target="_blank" rel="noopener" title="Open the full-size screenshot"><img src="img/product/policy-rules.png" width="992" height="848" loading="lazy" decoding="async" alt="ADPassSync admin console, Rules page: the live password rules in plain words, policy templates, and the requirement list users see."></a>
+                    <figcaption>Admin console &mdash; password rules</figcaption>
+                </figure>
             </div>
         </div>
 
@@ -839,34 +683,12 @@
 <!-- ADMIN CONSOLE -->
 <section style="background: var(--bg-card);">
     <div class="container">
-        <div class="feature-row">
+        <div class="feature-row wide-left">
             <div class="feature-visual">
-                <div class="mock mock-glow">
-                    <div class="mock-bar">
-                        <span class="mock-dot r"></span><span class="mock-dot y"></span><span class="mock-dot g"></span>
-                        <span class="mock-url"><span class="lock">&#128274;</span> admin.acme.local/dashboard</span>
-                    </div>
-                    <div class="mock-body">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
-                            <div style="font-weight:700;font-size:0.95rem;">Dashboard</div>
-                            <span class="pill blue">Licensed: 1,000 users</span>
-                        </div>
-                        <div class="dash-stats">
-                            <div class="dash-stat"><div class="k">Resets (30d)</div><div class="v">1,284</div><div class="d up">&#9650; 12% vs last month</div></div>
-                            <div class="dash-stat"><div class="k">MFA enrolled</div><div class="v">94%</div><div class="d up">&#9650; 6% vs last month</div></div>
-                            <div class="dash-stat"><div class="k">Breaches blocked</div><div class="v">37</div><div class="d dn">this month</div></div>
-                            <div class="dash-stat"><div class="k">Active users</div><div class="v">842</div><div class="d up">of 1,000 licensed</div></div>
-                        </div>
-                        <div class="dash-bars">
-                            <i style="height:40%"></i><i style="height:55%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:62%"></i><i style="height:85%"></i><i style="height:75%"></i><i style="height:92%"></i><i style="height:68%"></i><i style="height:100%"></i><i style="height:80%"></i><i style="height:88%"></i>
-                        </div>
-                        <div class="dash-table">
-                            <div class="dash-tr"><span class="dash-av">JC</span><span class="who">Jane Chen<small>jchen@acme.local</small></span><span class="pill green">Reset &middot; 2m ago</span></div>
-                            <div class="dash-tr"><span class="dash-av">MO</span><span class="who">Marc Ortiz<small>mortiz@acme.local</small></span><span class="pill blue">MFA enrolled</span></div>
-                            <div class="dash-tr"><span class="dash-av">SK</span><span class="who">Sara Kane<small>skane@acme.local</small></span><span class="pill green">Reset &middot; 14m ago</span></div>
-                        </div>
-                    </div>
-                </div>
+                <figure class="shot">
+                    <a href="img/product/admin-dashboard.png" target="_blank" rel="noopener" title="Open the full-size screenshot"><img src="img/product/admin-dashboard.png" width="1280" height="860" loading="lazy" decoding="async" alt="ADPassSync admin console dashboard: items needing attention, service, relay and domain controller agent status, the current password rules and recent changes."></a>
+                    <figcaption>Admin console &mdash; dashboard</figcaption>
+                </figure>
             </div>
             <div class="feature-copy">
                 <div class="feature-badge orange">&#128202;</div>
