@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Try ADPassSync Live — Interactive Demo</title>
   <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="/brand/logo.png">
   <link rel="stylesheet" href="/fonts/inter.css">
+  <link rel="stylesheet" href="css/portal.css">
   <link rel="stylesheet" href="css/demo.css">
 </head>
-<body class="theme-light">
+<body class="demo-portal demo-landing">
   <div class="demo-ribbon">
     <span><span class="dot">&#9679;</span> <strong>Sandbox</strong> — nothing here touches a real directory; all data is fake</span>
     <span class="sep">|</span>
@@ -17,44 +19,51 @@
     <a href="/">&larr; Back to adpasssync.com</a>
   </div>
 
-  <div class="ss-shell">
-    <div class="ss-card">
-      <div class="ss-brand"><img src="/brand/logo.png" alt=""></div>
-      <div class="ss-title">Try ADPassSync Live</div>
-      <p class="ss-sub">
-        A fully interactive walkthrough of the three surfaces your users and IT team touch —
-        on a fake <span class="mono">acme.local</span> domain. Pick where to start.
+  <!-- This page is not a product screen. It borrows the Self-Service Portal's
+       card and tiles (css/portal.css) so it sits with the three demos. -->
+  <div class="reset-container">
+    <div class="reset-card wide">
+      <div class="reset-header">
+        <img class="reset-default-logo" src="/brand/logo.png" alt="ADPassSync" width="52" height="52">
+        <h1>Try ADPassSync Live</h1>
+        <h2>Interactive demo</h2>
+      </div>
+      <p class="landing-intro">
+        The three screens your users and IT team work in, as they look in the product,
+        on a made-up <code>acme.local</code> domain. Pick where to start.
       </p>
 
-      <div class="ss-msg info" id="suggest">
+      <div class="tiles-grid">
+        <a class="tile" href="reset.html">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L21 6.5V12C21 17.5 17 21.5 12 22.5C7 21.5 3 17.5 3 12V6.5L12 2Z"/><circle cx="12" cy="12" r="2"/><path d="M12 14V17"/><path d="M14 12H17"/></svg></div>
+          <h3>Self-Service Portal</h3>
+          <p>Reset or change a password, unlock an account or enroll MFA, the way a user would.</p>
+        </a>
+        <a class="tile" href="admin.html">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M13 9h4"/><path d="M13 13h4"/></svg></div>
+          <h3>Admin Console</h3>
+          <p>The dashboard, the password rules in plain words and the activity log.</p>
+        </a>
+        <a class="tile" href="helpdesk.html">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="14" width="4" height="6" rx="1.5"/><rect x="17.5" y="14" width="4" height="6" rx="1.5"/><path d="M19.5 20c0 1.5-2 2.5-5 2.5"/></svg></div>
+          <h3>Helpdesk</h3>
+          <p>Look up a user and reset, unlock or force MFA re-enrollment for them.</p>
+        </a>
+      </div>
+
+      <div class="demo-hint" id="suggest">
         <strong>Suggested first step:</strong> <span id="suggest-text">…</span>
       </div>
-
-      <div class="ss-tiles">
-        <a class="ss-tile" href="reset.html">
-          <div class="ico">&#128272;</div>
-          <h3>Self-Service Portal</h3>
-          <p>Reset a password or unlock an account the way an end user would — with MFA.</p>
-        </a>
-        <a class="ss-tile" href="admin.html">
-          <div class="ico">&#128202;</div>
-          <h3>Admin Console</h3>
-          <p>See live reset activity, MFA enrollment and blocked breaches across the domain.</p>
-        </a>
-        <a class="ss-tile" href="helpdesk.html">
-          <div class="ico">&#127911;</div>
-          <h3>Helpdesk</h3>
-          <p>Look up a user and reset, unlock, or re-enroll them on their behalf.</p>
-        </a>
+      <div class="demo-hint">
+        <strong>Demo sign-ins</strong>, already filled in on the Admin and Helpdesk sign-in screens:
+        <div class="demo-logins">
+          <span>Admin</span> <code id="cred-admin"></code>
+          <span>Helpdesk</span> <code id="cred-help"></code>
+        </div>
       </div>
-
-      <div class="prefill-note" style="margin-top:1.75rem; background:#f8fafc; border-color:#cbd5e1; color:#475569;">
-        <strong>Demo logins</strong> (pre-filled for you on the Admin &amp; Helpdesk sign-in screens):<br>
-        Admin &nbsp;— <span class="mono" id="cred-admin"></span><br>
-        Helpdesk — <span class="mono" id="cred-help"></span>
-      </div>
-
-      <p class="ss-foot">Everything you do here is local to your browser and disappears when the sandbox resets.</p>
+    </div>
+    <div class="reset-footer">
+      <p>Everything you do here stays in your browser and disappears when the sandbox resets.</p>
     </div>
   </div>
 

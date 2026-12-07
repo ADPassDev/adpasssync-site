@@ -5,26 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Console — ADPassSync Demo</title>
   <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="/brand/logo.png">
   <link rel="stylesheet" href="/fonts/inter.css">
+  <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/demo.css">
 </head>
-<body class="theme-dark">
+<body class="demo-admin">
   <div class="demo-ribbon">
     <span><span class="dot">&#9679;</span> <strong>Sandbox</strong> — Admin Console demo</span>
     <span class="sep">|</span>
     <a href="index.html">&larr; Demo home</a>
     <span class="sep">|</span>
     <a href="reset.html">Self-Service Portal &rarr;</a>
+    <span class="sep">|</span>
+    <a href="helpdesk.html">Helpdesk &rarr;</a>
   </div>
 
-  <div class="con-top">
-    <div class="con-brand"><img src="/brand/logo.png" alt=""> ADPassSync <small>Admin Console</small></div>
-    <div class="con-who" id="who-bar"></div>
-  </div>
-
+  <!-- The product's sign-in card or console layout is rendered here
+       (templates/admin/login.html, layout.html). -->
   <div id="app"></div>
 
-  <div class="toast" id="toast"></div>
+  <div class="demo-toast" id="toast" role="status"></div>
 
   <script src="js/demo-state.js"></script>
   <script src="js/demo-admin.js"></script>
