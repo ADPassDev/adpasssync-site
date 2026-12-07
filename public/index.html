@@ -622,13 +622,13 @@
                 </div>
             </div>
             <div class="arch-note">
-                Password changes are envelope-encrypted on the DC (AES-256-GCM + RSA-OAEP). The relay forwards them still encrypted and holds no key to them.
+                Password changes are envelope-encrypted on the DC (AES-256-GCM, with a hybrid post-quantum key exchange: ML-KEM-768 + X25519). The relay forwards them still encrypted and holds no key to them.
             </div>
         </div>
         <div id="security" class="security-grid">
             <div class="security-item">
                 <div class="security-check">&#10003;</div>
-                <div><h4>Envelope Encryption</h4><p>AES-256-GCM + RSA-OAEP. Password changes are encrypted on the DC and only decrypted by the central service.</p></div>
+                <div><h4>Envelope Encryption</h4><p>AES-256-GCM with a hybrid post-quantum key exchange (ML-KEM-768 + X25519), so traffic recorded today stays sealed against a future quantum computer. Password changes are encrypted on the DC and only decrypted by the central service.</p></div>
             </div>
             <div class="security-item">
                 <div class="security-check">&#10003;</div>
