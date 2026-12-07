@@ -5,14 +5,16 @@
 
 (function () {
   'use strict';
+  var esc = Demo.esc;
   var state = Demo.load();
   var sug = Demo.getUser(state, Demo.SUGGESTED);
   var txt = document.getElementById('suggest-text');
   if (sug) {
     txt.innerHTML =
-      'Open the <strong>Self-Service Portal</strong> and reset <strong>' + sug.name +
-      '</strong> (<span class="mono">' + sug.email + '</span>) — her account is currently <strong>locked</strong>. ' +
-      'Then open the <strong>Admin Console</strong> to watch the reset appear in the activity feed.';
+      'open the <strong>Self-Service Portal</strong> and reset the password of <strong>' + esc(sug.name) +
+      '</strong> (username <code>' + esc(sug.username) + '</code>), whose account is ' +
+      (sug.locked ? 'currently <strong>locked</strong>' : 'in the sandbox') + '. ' +
+      'Then open the <strong>Admin Console</strong> and find the reset in its activity log.';
   }
   document.getElementById('cred-admin').textContent = Demo.CREDS.admin.user + '  /  ' + Demo.CREDS.admin.pass;
   document.getElementById('cred-help').textContent = Demo.CREDS.helpdesk.user + '  /  ' + Demo.CREDS.helpdesk.pass;
