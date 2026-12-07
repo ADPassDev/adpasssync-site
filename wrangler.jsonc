@@ -73,6 +73,12 @@
 	// Required secrets:
 	//   LICENSE_PRIVATE_KEY  PKCS8 PEM RSA private key used to sign licenses
 	//   LICENSE_PUBLIC_KEY   matching SPKI PEM public key (shipped with installer)
+	//   LICENSE_MLDSA_PRIVATE_KEY  optional: PKCS8 PEM ML-DSA-65 private key.
+	//   LICENSE_MLDSA_PUBLIC_KEY   optional: matching SPKI PEM public key.
+	//                        Set both (npm run keys:generate:pq) and licenses
+	//                        carry a post-quantum signature next to the RSA
+	//                        one; set neither and they stay RSA-only. See
+	//                        CRYPTO.md before turning it on.
 	//   RESEND_API_KEY       optional: Resend API key for magic-link email
 	//   DODO_API_KEY         Dodo Payments API key (server-side; see DODO_ENV)
 	//   DODO_WEBHOOK_SECRET  signing secret (whsec_...) of the Dodo webhook

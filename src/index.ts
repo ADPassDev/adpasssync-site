@@ -30,10 +30,25 @@ app.get('/api/health', (c) =>
 );
 
 // Public-key endpoint. Lets the installer (or anyone) fetch the verification
-// key for license signatures. Safe to expose — it's a public key.
+// key for license signatures (the RSA one). Safe to expose — it's a public key.
 app.get('/api/public-key', (c) => {
   const key = c.env.LICENSE_PUBLIC_KEY;
   if (!key) return c.json({ error: 'not_configured' }, 503);
+  return new Response(key, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/x-pem-file',
+      'Cache-Control': 'public, max-age=300',
+    },
+  });
+});
+
+// The same for the post-quantum half of the signature: the ML-DSA-65 key, as
+// SubjectPublicKeyInfo PEM. 503 until LICENSE_MLDSA_* are set, which is also
+// when licenses start carrying "signature_ml_dsa_65".
+app.get('/api/public-key/ml-dsa-65', (c) => {
+  const key = c.env.LICENSE_MLDSA_PUBLIC_KEY;
+  if (!key || !c.env.LICENSE_MLDSA_PRIVATE_KEY) return c.json({ error: 'not_configured' }, 503);
   return new Response(key, {
     status: 200,
     headers: {

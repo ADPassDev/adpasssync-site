@@ -24,6 +24,10 @@ export type Env = {
   // Secrets (set via `wrangler secret put`).
   LICENSE_PRIVATE_KEY?: string;
   LICENSE_PUBLIC_KEY?: string;
+  // Optional ML-DSA-65 pair for the post-quantum half of the license
+  // signature. Set both or neither (see CRYPTO.md).
+  LICENSE_MLDSA_PRIVATE_KEY?: string;
+  LICENSE_MLDSA_PUBLIC_KEY?: string;
   RESEND_API_KEY?: string;
 
   // Dodo Payments (see wrangler.jsonc and DODO.md).

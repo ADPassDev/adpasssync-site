@@ -1,5 +1,6 @@
 // License issuance: signed license files in the product's own format (see
-// product-license.ts), bound to the Install ID the customer registered.
+// product-license.ts and license-file.ts), bound to the Install ID the
+// customer registered.
 //
 // The model: the free tier (50 AD users) is built into the product and needs
 // no file. A customer registers their installation's Install ID in the portal
@@ -11,12 +12,12 @@ import type { Customer, Entitlement, Env, License, LicenseTier } from '../types'
 import {
   FREE_TIER_MAX_USERS,
   NO_EXPIRY,
-  canonicalProductLicense,
   rfc3339,
   type ProductLicense,
   type ProductTier,
 } from './product-license';
-import { importRsaPrivateKey, importRsaPublicKey, rsaSign, rsaVerify, uuidv4 } from './crypto';
+import { signLicenseFile } from './license-file';
+import { uuidv4 } from './crypto';
 import { insertLicenseRevokingOthers, nowSeconds } from './db';
 
 export { FREE_TIER_MAX_USERS };
@@ -84,17 +85,13 @@ export async function issueLicense(
     issued_at: rfc3339(issuedAt),
     expires_at: ent.expires_at === null ? NO_EXPIRY : rfc3339(ent.expires_at),
   };
-  const message = canonicalProductLicense(payload);
-  const signature = await rsaSign(await importRsaPrivateKey(env.LICENSE_PRIVATE_KEY), message);
-
-  // The product embeds the key this site serves at /api/public-key
-  // (LICENSE_PUBLIC_KEY). Never hand out a license that key would reject.
-  const publicKey = await importRsaPublicKey(env.LICENSE_PUBLIC_KEY);
-  if (!(await rsaVerify(publicKey, message, signature))) {
-    throw new Error(
-      'LICENSE_PUBLIC_KEY does not match LICENSE_PRIVATE_KEY; refusing to issue a license the product would reject',
-    );
-  }
+  // RSA always; ML-DSA-65 as well once LICENSE_MLDSA_* are set (CRYPTO.md).
+  const licenseJson = await signLicenseFile(payload, {
+    rsaPrivateKey: env.LICENSE_PRIVATE_KEY,
+    rsaPublicKey: env.LICENSE_PUBLIC_KEY,
+    mlDsaPrivateKey: env.LICENSE_MLDSA_PRIVATE_KEY,
+    mlDsaPublicKey: env.LICENSE_MLDSA_PUBLIC_KEY,
+  });
 
   const license: License = {
     id: uuidv4(),
@@ -104,7 +101,7 @@ export async function issueLicense(
     max_users: ent.max_users,
     issued_at: issuedAt,
     expires_at: ent.expires_at,
-    license_json: JSON.stringify({ payload, signature }, null, 2) + '\n',
+    license_json: licenseJson,
     downloaded_at: null,
     revoked_at: null,
   };

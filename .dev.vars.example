@@ -8,6 +8,11 @@
 LICENSE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
 LICENSE_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n"
 
+# Optional: the ML-DSA-65 pair for the post-quantum half of the license
+# signature (npm run keys:generate:pq; see CRYPTO.md). Set both or neither.
+# LICENSE_MLDSA_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+# LICENSE_MLDSA_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n"
+
 # Optional. Without it, magic-link emails are logged to the Worker console
 # and (when DEV_RETURN_MAGIC_LINK=true in wrangler.jsonc) returned in the
 # /api/auth/login response so you can click straight through.
