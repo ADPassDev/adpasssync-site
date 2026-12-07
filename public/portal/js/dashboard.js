@@ -53,9 +53,15 @@
     }
     document.getElementById('user-email').textContent = me.customer.email;
 
-    const results = await Promise.all([fetchJson('/api/portal/dashboard'), fetchJson('/api/portal/billing')]);
+    // Billing is its own subsystem: if it can't be read, the license,
+    // installation and downloads still load, and only the Plan card says so.
+    const results = await Promise.all([
+      fetchJson('/api/portal/dashboard'),
+      fetchJson('/api/portal/billing').catch(function (e) { console.error(e); return null; }),
+    ]);
     renderDashboard(results[0]);
-    renderBilling(results[1]);
+    if (results[1]) renderBilling(results[1]);
+    else renderBillingUnavailable();
 
     loading.classList.add('hidden');
     content.classList.remove('hidden');
@@ -64,7 +70,9 @@
     const params = new URLSearchParams(location.search);
     if (params.get('checkout') === 'done') {
       history.replaceState(null, '', location.pathname);
-      if (!(billing.subscription && billing.subscription.live)) {
+      if (!billing) {
+        showAlert('info', 'Your payment is being confirmed. Refresh this page in a minute to see your updated plan.');
+      } else if (!(billing.subscription && billing.subscription.live)) {
         showAlert('success', 'Thanks! Your payment is being confirmed and your license updated; this takes a few seconds.');
         waitForBilling(function (b) { return !!(b.subscription && b.subscription.live); });
       }
@@ -117,6 +125,18 @@
     // A subscription on hold can't change users until the payment is sorted.
     document.getElementById('users-form').classList.toggle('hidden', !(sub && sub.status === 'active'));
     showBuyTotal();
+  }
+
+  // The plan couldn't be read. Offer nothing to buy or change, since what the
+  // customer already has is unknown; the License card still shows their tier.
+  function renderBillingUnavailable() {
+    billing = null;
+    document.getElementById('plan-block').innerHTML =
+      '<div class="alert error">Your plan and billing details couldn\'t be loaded right now. ' +
+      'Your license and downloads are not affected. Please refresh in a few minutes.</div>';
+    ['buy-form', 'manage-block', 'purchase-form'].forEach(function (id) {
+      document.getElementById(id).classList.add('hidden');
+    });
   }
 
   function showBuyTotal() {
