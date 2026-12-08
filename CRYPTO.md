@@ -33,11 +33,15 @@ canonical payload, `canonicalProductLicense`):
 
 ML-DSA-65 is NIST's FIPS 204 signature scheme at security category 3, with an
 empty context string and hedged (randomized) signing. RSA stays because
-released products verify only RSA, and because a verifier that requires both
-is safe while either algorithm holds: ML-DSA and its implementations are
-young. The product ignores keys it doesn't know, so current releases load a
-hybrid file exactly as before. This was checked against the product's own
-`pkg/license` code, and the ML-DSA signature against Cloudflare's CIRCL in Go.
+releases up to v0.10.0 verify only RSA, and because a verifier that requires
+both is safe while either algorithm holds: ML-DSA and its implementations are
+young. Those releases ignore keys they don't know, so they load a hybrid file
+exactly as before. This was checked against the product's own `pkg/license`
+code, and the ML-DSA signature against Cloudflare's CIRCL in Go.
+
+The product's `main` branch checks both signatures since
+ADPassDev/ADPassSync#50 (see "What the product checks" below), with CIRCL and
+the same field name, encoding and empty context string.
 
 ### Turning it on
 
@@ -56,15 +60,57 @@ Until both secrets are set, licenses are RSA-only and nothing changes.
 3. Keep `license-mldsa-public.pem` for the product. It is also served at
    `/api/public-key/ml-dsa-65` (503 until the secrets are set).
 
+**The pair has to be the one the product expects.** The product's `main`
+branch has one ML-DSA-65 public key built in (`vendorMLDSA65PublicKeyPEM` in
+`pkg/license/vendor.go`). Its fingerprint, the SHA-256 of the
+SubjectPublicKeyInfo, is recorded in `pkg/license/vendor_test.go`:
+
+```
+541566666435f7a103baee5bcc86f17fc2af28e52c39d0750da80d23c62c465a
+```
+
+Before setting the secrets, check that the public key about to be set has
+that fingerprint:
+
+```bash
+grep -v '^-----' license-mldsa-public.pem | base64 -d | sha256sum
+```
+
+If it differs, for example because step 2 generated a fresh pair, do one of
+two things before a product release that checks the signature ships: set the
+pair the product already has, or replace the key and the fingerprint in the
+product. A license signed with any other key is rejected by that release.
+
+### What the product checks
+
+Releases up to v0.10.0 check the RSA signature only. For them a forged RSA
+signature is still enough, and the second signature changes nothing.
+
+The product's `main` branch, and so the first release after v0.10.0, checks
+both (ADPassDev/ADPassSync#50; the product's `docs/post-quantum.md`, "License
+signatures"):
+
+- A license with both signatures is accepted only if both verify.
+- A license with the RSA signature alone is accepted only while both of these
+  hold (`vendorRSAOnly` in `pkg/license/vendor.go`):
+
+  | Condition | Date (UTC) |
+  | --- | --- |
+  | Issued before | 2027-03-01 |
+  | Checked before | 2028-04-01 |
+
+  Stripping the second signature therefore stops working on the second date.
+  The first is not a protection by itself: the issue date is covered by the
+  RSA signature only, so whoever can forge RSA can backdate it.
+
+**Deadline for this site: the ML-DSA secrets must be set before 2027-03-01.**
+A license issued on or after that date without `signature_ml_dsa_65` is
+rejected by those product versions. If the site cannot sign with ML-DSA by
+then, the date in the product has to move first, in a release customers have
+installed.
+
 ### What this does not do yet
 
-- **The product doesn't check the new signature.** Until a release embeds the
-  ML-DSA public key and requires `signature_ml_dsa_65`, a forged RSA signature
-  is still enough, so the practical gain today is that licenses in the field
-  are already signed for that release. Go 1.26's standard library has no
-  ML-DSA package; CIRCL (`sign/mldsa/mldsa65`) verified these signatures in
-  testing. Once the product checks it, it must treat a missing ML-DSA
-  signature as invalid, or an attacker simply strips it.
 - **Existing licenses aren't re-signed.** A license gets the second signature
   the next time it is issued: on renewal, a seat change or an admin edit.
 - **The implementation is pure JavaScript** (`@noble/post-quantum`, pinned to
@@ -107,7 +153,12 @@ Until both secrets are set, licenses are RSA-only and nothing changes.
     product's `docs/post-quantum.md`). The copy describes what the current
     version does, not what every existing installation has.
 
-  Still classical in the product: the license check, the reset session from
-  the Windows sign-in screen (ECDH P-256), the Ed25519 signature on the bloom
-  filter manifest, the mTLS certificates, and Authenticode, which has no
-  post-quantum option.
+  Also hybrid on the product's `main` branch, and not in v0.10.0 either: the
+  license check (above), and the reset session from the Windows sign-in
+  screen, which uses ECDH P-256 and ML-KEM-768 together since
+  ADPassDev/ADPassSync#53 and falls back to P-256 alone only when one side is
+  an older version. The marketing pages do not mention either yet.
+
+  Still classical in the product: the Ed25519 signature on the bloom filter
+  manifest, the RSA-PSS signature on the hash database statement, the mTLS
+  certificates, and Authenticode, which has no post-quantum option.
