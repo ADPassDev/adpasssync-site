@@ -628,17 +628,17 @@
                 </div>
             </div>
             <div class="arch-note">
-                Password changes are envelope-encrypted on the DC (AES-256-GCM + RSA-OAEP). The relay forwards them still encrypted and holds no key to them.
+                Password changes are envelope-encrypted on the DC: AES-256-GCM, with the key agreed by ML-KEM-768 and RSA-OAEP together. The relay forwards them still encrypted and holds no key to them.
             </div>
         </div>
         <div id="security" class="security-grid">
             <div class="security-item">
                 <div class="security-check">&#10003;</div>
-                <div><h4>Envelope Encryption</h4><p>AES-256-GCM + RSA-OAEP. Password changes are encrypted on the DC and only decrypted by the central service.</p></div>
+                <div><h4>Post-Quantum Envelope Encryption</h4><p>AES-256-GCM, keyed by a hybrid of ML-KEM-768 (FIPS 203) and RSA-OAEP. Encrypted on the DC, decrypted only by the central service. An attacker has to break both algorithms, even one who records traffic today to decrypt with a future quantum computer.</p></div>
             </div>
             <div class="security-item">
                 <div class="security-check">&#10003;</div>
-                <div><h4>Mutual TLS</h4><p>All component-to-component communication uses mutual TLS with certificate pinning.</p></div>
+                <div><h4>Mutual TLS</h4><p>All component-to-component communication uses mutual TLS 1.3 with certificate pinning and a hybrid post-quantum key exchange (X25519MLKEM768).</p></div>
             </div>
             <div class="security-item">
                 <div class="security-check">&#10003;</div>

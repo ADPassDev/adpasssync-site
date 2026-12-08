@@ -95,11 +95,19 @@ Until both secrets are set, licenses are RSA-only and nothing changes.
   reviewed: the API token available for this work could not read them.
 - **Email authentication (SPF/DKIM)** is DNS and Resend configuration, and
   DKIM has no post-quantum algorithm.
-- **The product's own cryptography**, which the marketing pages describe
-  ("AES-256-GCM + RSA-OAEP", mutual TLS, the Authenticode-signed installer),
-  lives in the product repo. The site copy has to match what the product
-  does, so it is unchanged. The item that matters most there is the RSA-OAEP
-  key wrap around password changes: it is encryption rather than signing, so
-  ciphertext recorded today could be decrypted later. Also classical there:
-  the Ed25519 signature on the bloom filter manifest, the mTLS certificates,
-  and Authenticode, which has no post-quantum option.
+- **The product's own cryptography**, which the marketing pages describe,
+  lives in the product repo. Since ADPassDev/ADPassSync#52 the product seals
+  password changes with a hybrid of ML-KEM-768 and RSA-OAEP (AES-256-GCM
+  payload) and requires TLS 1.3 with the X25519MLKEM768 key exchange between
+  its components, and the homepage says so. Two things to keep in step:
+  - The homepage copy must not go live before a release that contains that
+    change is the one offered for download. v0.10.0 does not contain it.
+  - A deployment installed with an earlier version stays on RSA-OAEP alone
+    until its administrator runs `adpf-certgen -mode envelope-pq` (see the
+    product's `docs/post-quantum.md`). The copy describes what the current
+    version does, not what every existing installation has.
+
+  Still classical in the product: the license check, the reset session from
+  the Windows sign-in screen (ECDH P-256), the Ed25519 signature on the bloom
+  filter manifest, the mTLS certificates, and Authenticode, which has no
+  post-quantum option.
