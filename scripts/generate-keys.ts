@@ -1,4 +1,6 @@
-// Generate an RSA-2048 keypair for license signing.
+// Generate an RSA-2048 keypair for license signing. This is the classical
+// half of the license signature; generate-pq-keys.ts makes the ML-DSA-65
+// pair for the post-quantum half.
 //
 //   node --experimental-strip-types scripts/generate-keys.ts
 //

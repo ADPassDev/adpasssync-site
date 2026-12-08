@@ -14,10 +14,12 @@
     "db:apply:local": "wrangler d1 execute adpasssync-db --local --file=./schema.sql",
     "db:apply:remote": "wrangler d1 execute adpasssync-db --remote --file=./schema.sql",
     "keys:generate": "node --experimental-strip-types scripts/generate-keys.ts",
+    "keys:generate:pq": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/generate-pq-keys.ts",
     "db:migrate:local": "wrangler d1 migrations apply adpasssync-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply adpasssync-db --remote"
   },
   "dependencies": {
+    "@noble/post-quantum": "0.7.1",
     "hono": "^4.6.0"
   },
   "devDependencies": {

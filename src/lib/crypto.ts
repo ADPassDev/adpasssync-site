@@ -1,4 +1,6 @@
 // Crypto primitives. All built on the Web Crypto API available in Workers.
+// The post-quantum half of the license signature is in ml-dsa.ts: Workers'
+// Web Crypto has no ML-DSA yet.
 
 export function uuidv4(): string {
   return crypto.randomUUID();
@@ -48,7 +50,7 @@ export function timingSafeEqual(a: string, b: string): boolean {
 
 // ---------- PEM <-> CryptoKey helpers ----------
 
-function pemBodyToBytes(pem: string): Uint8Array {
+export function pemBodyToBytes(pem: string): Uint8Array {
   // Extract only what's strictly between the first BEGIN/END pair, then
   // filter to base64 alphabet. This is robust against:
   //   * literal "\n" escape sequences from JSON/dotenv round-trips
@@ -58,13 +60,10 @@ function pemBodyToBytes(pem: string): Uint8Array {
   //   * a second concatenated PEM (e.g. private+public both pasted into one
   //     secret — only the first key is used, but at least it imports)
   const match = /-----BEGIN [^-\r\n]+-----([\s\S]*?)-----END [^-\r\n]+-----/.exec(pem);
-  let body: string;
-  if (match) {
-    body = match[1]!.replace(/[^A-Za-z0-9+/=]/g, '');
-  } else {
-    // Fallback: caller pasted just the base64 body, no framing.
-    body = pem.replace(/[^A-Za-z0-9+/=]/g, '');
-  }
+  // Fallback when there's no framing: caller pasted just the base64 body.
+  // Literal "\n" / "\r" escapes go first, as a pair: stripping only the
+  // backslash would leave the letter behind as a base64 character.
+  const body = (match ? match[1]! : pem).replace(/\\[nr]/g, '').replace(/[^A-Za-z0-9+/=]/g, '');
   if (body.length === 0) {
     throw new Error(
       'PEM body is empty after stripping framing — secret may be missing or corrupt',

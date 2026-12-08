@@ -8,6 +8,8 @@
 // RSASSA-PKCS1-v1_5 / SHA-256 signature over those bytes. So the bytes the
 // site signs must be exactly what Go writes for the same License: fields in
 // struct order, compact, times in RFC 3339, and Go's string escaping.
+// The file can carry a second, post-quantum signature over the same bytes
+// in a key the product doesn't read yet (see license-file.ts).
 // test/product-license.test.ts pins this against output captured from Go
 // 1.26 running the product's own pkg/license code.
 //
