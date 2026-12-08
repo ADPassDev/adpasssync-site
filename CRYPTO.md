@@ -39,9 +39,9 @@ young. Those releases ignore keys they don't know, so they load a hybrid file
 exactly as before. This was checked against the product's own `pkg/license`
 code, and the ML-DSA signature against Cloudflare's CIRCL in Go.
 
-The product's `main` branch checks both signatures since
-ADPassDev/ADPassSync#50 (see "What the product checks" below), with CIRCL and
-the same field name, encoding and empty context string.
+From v0.11.0 the product checks both signatures (ADPassDev/ADPassSync#50;
+see "What the product checks" below), with CIRCL and the same field name,
+encoding and empty context string.
 
 ### Turning it on
 
@@ -60,8 +60,8 @@ Until both secrets are set, licenses are RSA-only and nothing changes.
 3. Keep `license-mldsa-public.pem` for the product. It is also served at
    `/api/public-key/ml-dsa-65` (503 until the secrets are set).
 
-**The pair has to be the one the product expects.** The product's `main`
-branch has one ML-DSA-65 public key built in (`vendorMLDSA65PublicKeyPEM` in
+**The pair has to be the one the product expects.** From v0.11.0 the product
+has one ML-DSA-65 public key built in (`vendorMLDSA65PublicKeyPEM` in
 `pkg/license/vendor.go`). Its fingerprint, the SHA-256 of the
 SubjectPublicKeyInfo, is recorded in `pkg/license/vendor_test.go`:
 
@@ -77,18 +77,18 @@ grep -v '^-----' license-mldsa-public.pem | base64 -d | sha256sum
 ```
 
 If it differs, for example because step 2 generated a fresh pair, do one of
-two things before a product release that checks the signature ships: set the
-pair the product already has, or replace the key and the fingerprint in the
-product. A license signed with any other key is rejected by that release.
+two things: set the pair the product already has, or replace the key and the
+fingerprint in the product and ship that in a new release before any license
+is signed with the new pair. v0.11.0 rejects a license whose ML-DSA signature
+was made with any other key.
 
 ### What the product checks
 
 Releases up to v0.10.0 check the RSA signature only. For them a forged RSA
 signature is still enough, and the second signature changes nothing.
 
-The product's `main` branch, and so the first release after v0.10.0, checks
-both (ADPassDev/ADPassSync#50; the product's `docs/post-quantum.md`, "License
-signatures"):
+v0.11.0 and later check both (ADPassDev/ADPassSync#50; the product's
+`docs/post-quantum.md`, "License signatures"):
 
 - A license with both signatures is accepted only if both verify.
 - A license with the RSA signature alone is accepted only while both of these
@@ -146,15 +146,17 @@ installed.
   password changes with a hybrid of ML-KEM-768 and RSA-OAEP (AES-256-GCM
   payload) and requires TLS 1.3 with the X25519MLKEM768 key exchange between
   its components, and the homepage says so. Two things to keep in step:
-  - The homepage copy must not go live before a release that contains that
-    change is the one offered for download. v0.10.0 does not contain it.
+  - The homepage copy describes v0.11.0 and later; v0.10.0 and earlier do
+    not contain that change. The copy has been live since
+    ADPassDev/adpasssync-site#11, so v0.11.0 or later has to be the version
+    offered for download.
   - A deployment installed with an earlier version stays on RSA-OAEP alone
     until its administrator runs `adpf-certgen -mode envelope-pq` (see the
     product's `docs/post-quantum.md`). The copy describes what the current
     version does, not what every existing installation has.
 
-  Also hybrid on the product's `main` branch, and not in v0.10.0 either: the
-  license check (above), and the reset session from the Windows sign-in
+  Also hybrid from v0.11.0, and not in v0.10.0 either: the license check
+  (above), and the reset session from the Windows sign-in
   screen, which uses ECDH P-256 and ML-KEM-768 together since
   ADPassDev/ADPassSync#53 and falls back to P-256 alone only when one side is
   an older version. The marketing pages do not mention either yet.
