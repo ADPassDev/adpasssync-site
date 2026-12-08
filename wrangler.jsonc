@@ -27,6 +27,17 @@
 	//   HASHDB_LICENSES  — the adpasssync-downloads Worker's key table (product
 	//                      repo, cloudflare/worker). Paid customers get a key
 	//                      there for the full bloom filter at /downloads/paid/*.
+	//
+	// Schema changes to DB go in migrations/. `npm run deploy` applies the
+	// pending ones (`wrangler d1 migrations apply adpasssync-db --remote`)
+	// before deploying, so new code never runs against an old schema. For
+	// merges to main to do the same, Workers Builds (Cloudflare dashboard,
+	// Worker > Settings > Build) needs:
+	//   - Deploy command: `npm run deploy` (the default, `npx wrangler deploy`,
+	//     skips migrations);
+	//   - an API token that also has Account > D1 > Edit (the token Cloudflare
+	//     creates for builds doesn't, and the migration step fails without it).
+	// Preview builds of other branches don't touch the database.
 	"d1_databases": [
 		{
 			"binding": "DB",
