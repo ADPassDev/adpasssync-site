@@ -99,18 +99,15 @@ Enter one or more portal sign-in emails, separated by commas.
 
 ## 5. Deploy
 
-Apply the migrations (0003 adds the `dodo_*` tables; it says there's nothing
-to apply once it has run):
-
-```bash
-npm run db:migrate:remote
-```
-
-Then:
-
 ```bash
 npm run deploy
 ```
+
+This applies any pending migrations to the production database first (0003
+adds the `dodo_*` tables), then deploys the Worker. If a migration fails, the
+deploy doesn't run. Merging to `main` does the same through Cloudflare's
+Workers Builds; see the note on `DB` in `wrangler.jsonc` for the two build
+settings that depends on.
 
 Set the secrets before filling in the product ID: until it's set, purchasing
 stays off, so the order doesn't matter to customers.
