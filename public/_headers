@@ -1,9 +1,12 @@
+# Cloudflare Web Analytics is the only third party allowed: its beacon
+# script loads from static.cloudflareinsights.com and reports back to this
+# site's own /cdn-cgi/rum, so connect-src stays same-origin.
 /*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'
 
 # Portal pages must never be cached by intermediaries — they're per-user.
 /portal/*
