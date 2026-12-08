@@ -4,17 +4,20 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-    --bg: #0a0e1a;
-    --bg-card: #111827;
-    --bg-card-hover: #1a2236;
-    --border: #1e293b;
+    --bg: #121416;
+    --bg-card: #1a1d20;
+    --bg-card-hover: #1f2326;
+    --border: #2c3136;
+    --border-strong: #3a4047;
     --text: #e2e8f0;
     --text-muted: #94a3b8;
     --text-dim: #64748b;
     --accent: #3b82f6;
-    --accent-glow: rgba(59, 130, 246, 0.15);
     --accent-hover: #60a5fa;
     --green: #10b981;
+    --fill: #e6e4df;
+    --focus: #9db4cc;
+    --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
 html { scroll-behavior: smooth; }
@@ -29,8 +32,7 @@ body {
 /* NAV (matches index) */
 nav {
     position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-    background: rgba(10, 14, 26, 0.85);
-    backdrop-filter: blur(20px);
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
 }
 .nav-inner {
@@ -43,19 +45,19 @@ nav {
     display: inline-flex; align-items: center; gap: 0.5rem;
     background: transparent; border: 1px solid var(--border);
     color: var(--text-muted); cursor: pointer;
-    padding: 0.4rem 0.85rem; border-radius: 8px;
+    padding: 0.4rem 0.85rem; border-radius: 3px;
     font-family: inherit; font-size: 0.85rem; font-weight: 500;
     transition: color 0.2s, border-color 0.2s, background 0.2s;
 }
 .toc-toggle:hover { color: var(--text); border-color: var(--text-muted); background: var(--bg-card); }
 .toc-toggle .toc-icon { font-size: 1rem; line-height: 1; }
 .nav-logo {
-    font-size: 1.25rem; font-weight: 700; color: var(--text);
-    text-decoration: none; display: flex; align-items: center; gap: 0.5rem;
+    font-size: 1.15rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text);
+    text-decoration: none; display: flex; align-items: center; gap: 0.6rem;
 }
 .nav-logo .logo-icon {
-    width: 32px; height: 32px;
-    border-radius: 8px;
+    width: 30px; height: 30px;
+    border-radius: 4px;
     object-fit: contain;
     display: block;
 }
@@ -65,12 +67,12 @@ nav {
     font-weight: 500; transition: color 0.2s; white-space: nowrap;
 }
 .nav-links a:hover { color: var(--text); }
-.nav-cta {
-    background: var(--accent) !important; color: white !important;
-    padding: 0.5rem 1.25rem; border-radius: 8px;
-    font-weight: 600 !important; transition: background 0.2s !important;
+.nav-links a.nav-cta {
+    color: #fff; border: 1px solid var(--fill);
+    padding: 0.45rem 1rem; border-radius: 3px;
+    transition: background 0.15s, color 0.15s;
 }
-.nav-cta:hover { background: var(--accent-hover) !important; }
+.nav-links a.nav-cta:hover { background: var(--fill); color: var(--bg); }
 
 /* PAGE */
 .page {
@@ -79,12 +81,12 @@ nav {
 }
 .page-header { margin-bottom: 3rem; }
 .section-label {
-    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
-    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.75rem;
+    font-family: var(--mono); font-size: 0.78rem; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--accent); margin-bottom: 0.9rem;
 }
 .page-title {
-    font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 800;
-    line-height: 1.15; margin-bottom: 1rem;
+    font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 600;
+    line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 1rem;
     background: linear-gradient(135deg, var(--text) 0%, var(--text-muted) 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -97,9 +99,8 @@ nav {
     position: fixed; top: 4.25rem; left: 1.5rem; z-index: 101;
     width: min(280px, calc(100vw - 3rem));
     max-height: calc(100vh - 5.5rem); overflow-y: auto;
-    background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 1.25rem 1.5rem;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    background: var(--bg-card); border: 1px solid var(--border-strong);
+    border-radius: 4px; padding: 1.25rem 1.5rem;
     display: none;
 }
 .toc.open { display: block; }
@@ -125,13 +126,13 @@ nav {
 
 .preamble {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 1.5rem 1.75rem;
+    border-radius: 4px; padding: 1.5rem 1.75rem;
     margin-bottom: 3rem;
     font-size: 0.95rem; color: var(--text-muted);
 }
 
 .legal h2 {
-    font-size: 1.35rem; font-weight: 700; color: var(--text);
+    font-size: 1.35rem; font-weight: 600; letter-spacing: -0.015em; color: var(--text);
     margin-top: 3rem; margin-bottom: 1rem;
     scroll-margin-top: 5rem;
 }
@@ -177,7 +178,7 @@ footer {
     .nav-links { gap: 1.25rem; }
 }
 @media (max-width: 1000px) {
-    .nav-links { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: var(--bg); border-bottom: 1px solid var(--border); padding: 1rem 2rem; gap: 1rem; }
+    .nav-links { display: none; flex-direction: column; align-items: flex-start; position: absolute; top: 100%; left: 0; right: 0; background: var(--bg); border-bottom: 1px solid var(--border); padding: 1rem 2rem; gap: 1rem; }
     .nav-links.open { display: flex; }
     .nav-toggle { display: block; }
 }
@@ -191,14 +192,14 @@ footer {
 }
 
 /* Links and contact details inside the legal text */
-.legal a { color: var(--accent); text-decoration: none; }
-.legal a:hover { color: var(--accent-hover); text-decoration: underline; }
+.legal a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.legal a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .legal strong { color: var(--text); font-weight: 600; }
 .legal address {
     font-style: normal; color: var(--text-muted);
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1rem;
+    border-radius: 4px; padding: 1rem 1.25rem; margin-bottom: 1rem;
     font-size: 0.95rem; line-height: 1.6;
 }
-.preamble a { color: var(--accent); text-decoration: none; }
-.preamble a:hover { text-decoration: underline; }
+.preamble a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.preamble a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }

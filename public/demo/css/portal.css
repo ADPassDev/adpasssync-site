@@ -1,0 +1,376 @@
+/* Copied unchanged from the ADPassSync product (internal/service/web/static/css/reset.css,
+   commit c617f78) so the demo renders with the product's own stylesheet. Do not edit
+   here: demo-only styles live in demo.css, and a product update replaces this file. */
+
+/* ADPassSync Self-Service Password Reset Styles */
+:root {
+    --primary: #1e40af;
+    --primary-hover: #1e3a8a;
+    --primary-light: #dbeafe;
+    --primary-lighter: #eff6ff;
+    --success: #16a34a;
+    --error: #dc2626;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 8px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+    --focus-ring: 0 0 0 2px rgba(30,64,175,0.2);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+/* Container */
+.reset-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.reset-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: var(--shadow-md);
+}
+.reset-card.wide { max-width: 640px; }
+
+.reset-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+.reset-header h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+.reset-header h2 { font-size: 1rem; color: var(--text-muted); font-weight: 400; }
+.reset-logo { max-width: 180px; max-height: 60px; margin-bottom: 0.75rem; }
+
+.reset-footer {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* Language switcher */
+.lang-switcher {
+    margin-top: 0.5rem;
+}
+
+.lang-switcher .lang-link {
+    display: inline-block;
+    margin: 0 0.35rem;
+    color: var(--text-muted);
+    text-decoration: none;
+}
+
+.lang-switcher .lang-link:hover {
+    text-decoration: underline;
+}
+
+.lang-switcher .lang-link.active {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* Step Indicator */
+.step-indicator {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.8rem;
+}
+.step {
+    padding: 0.3rem 0.75rem;
+    border-radius: 20px;
+    background: #f1f5f9;
+    color: var(--text-muted);
+}
+.step.active {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 500;
+}
+.step.done {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 500;
+}
+
+/* Forms */
+.form-group { margin-bottom: 1rem; }
+.form-group label {
+    display: block;
+    font-weight: 500;
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+}
+.form-help {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+}
+
+input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 0.95rem;
+    font-family: inherit;
+}
+input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: var(--focus-ring);
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+.btn:hover { background: #f1f5f9; }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-full { width: 100%; }
+.btn-link { background: none; border: none; color: var(--primary); cursor: pointer; text-decoration: underline; font-size: 0.85rem; padding: 0; }
+.btn { font-weight: 500; font-family: inherit; }
+.btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* Navigation */
+.reset-nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+.nav-link {
+    padding: 0.35rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+}
+.nav-link:hover { background: #f1f5f9; color: var(--text); }
+.nav-link.active { background: var(--primary); color: #fff; font-weight: 500; }
+
+/* Alerts */
+.alert {
+    padding: 0.75rem 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+.alert-error { background: #fef2f2; color: var(--error); border: 1px solid #fecaca; }
+.alert-success { background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; }
+
+/* Verify */
+.verify-prompt { margin-bottom: 1rem; font-size: 0.95rem; }
+.alt-methods { text-align: center; margin-top: 1rem; }
+
+/* Password rules */
+.password-rules {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+.password-rules p { margin-bottom: 0.3rem; }
+.password-rules ul { padding-left: 1.25rem; }
+.password-rules li { margin-bottom: 0.15rem; }
+
+/* Policy checklist (dynamic requirements) */
+.policy-checklist { list-style: none; padding: 0 !important; }
+.policy-checklist li { display: flex; align-items: center; gap: 0.5rem; padding: 0.2rem 0; }
+.rule-icon { display: inline-block; width: 16px; text-align: center; }
+.rule-icon::after { content: "\25CB"; color: var(--text-muted); font-size: 0.8rem; }
+.rule-pass .rule-icon::after { content: "\2714"; color: var(--success); }
+.rule-fail .rule-icon::after { content: "\2718"; color: var(--error); }
+
+/* Violation list (server-side rejection details) */
+.violation-list { padding-left: 1.25rem; margin: 0; }
+.violation-list li { margin-bottom: 0.15rem; }
+
+/* Success */
+.success-message {
+    text-align: center;
+    padding: 1rem 0 1.5rem;
+}
+.success-icon {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: var(--success);
+    margin: 0 auto 1rem;
+}
+.success-icon svg { width: 28px; height: 28px; }
+.success-message h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+.success-detail { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; }
+
+/* Enrollment */
+.enroll-section h4, .enrollments-section h4 { font-size: 0.95rem; margin-bottom: 0.75rem; }
+.enrollments-section { margin-bottom: 1.5rem; }
+.enrollment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.enrollment-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 0.85rem;
+}
+.enrollment-status.verified { color: var(--success); font-weight: 500; }
+.enrollment-status.pending { color: #f59e0b; font-weight: 500; }
+
+/* Provider Grid */
+.provider-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.provider-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+.provider-card:hover { border-color: var(--primary); background: #f0f7ff; }
+.provider-card input[type="radio"] { margin: 0; }
+.provider-card.enrolled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.provider-info {
+    display: flex;
+    flex-direction: column;
+}
+.provider-icon { font-size: 1.2rem; }
+.provider-name { font-weight: 500; font-size: 0.9rem; }
+.provider-desc { font-size: 0.75rem; color: var(--text-muted); }
+
+/* TOTP Setup */
+.totp-setup p { margin-bottom: 1rem; font-size: 0.9rem; }
+.qr-container {
+    text-align: center;
+    margin: 1.5rem 0;
+}
+.qr-code {
+    max-width: 200px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+.manual-entry {
+    margin-bottom: 1.5rem;
+    font-size: 0.85rem;
+}
+.manual-entry summary {
+    cursor: pointer;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+}
+.secret-display {
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.75rem;
+    text-align: center;
+    font-family: monospace;
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
+    word-break: break-all;
+}
+
+/* Headings inside card */
+.reset-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+}
+
+/* Wider card for enrollment */
+.reset-card { max-width: 480px; }
+
+/* Tiles layout */
+.tiles-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+.tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card-bg);
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.tile:hover {
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(30,64,175,0.12);
+}
+.tile-icon { margin-bottom: 0.5rem; color: var(--primary); }
+.tile-icon svg { width: 2.5rem; height: 2.5rem; }
+.tile h3 { font-size: 1rem; margin-bottom: 0.25rem; color: var(--primary); }
+.tile p { font-size: 0.8rem; color: var(--text-muted); margin: 0; line-height: 1.4; }
+@media (max-width: 480px) {
+    .tiles-grid { grid-template-columns: 1fr; }
+}
+
+/* Logo */
+.reset-default-logo { display: block; margin: 0 auto 0.75rem; }
+
+/* Icon utility */
+.icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+/* Provider icon SVG sizing */
+.provider-icon svg { width: 1.2rem; height: 1.2rem; vertical-align: middle; }

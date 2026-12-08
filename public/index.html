@@ -9,24 +9,32 @@
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+        /* "Slate": neutral charcoal, flat surfaces, hairline rules, and a
+           system monospace stack (no extra font files) for the small
+           technical labels. Text keeps the earlier design's colours: cool
+           greys, blue labels and links, green checks. */
         :root {
-            --bg: #0a0e1a;
-            --bg-card: #111827;
-            --bg-card-hover: #1a2236;
-            --border: #1e293b;
+            --bg: #121416;
+            --bg-alt: #16181b;
+            --bg-card: #1a1d20;
+            --bg-card-hover: #1f2326;
+            --border: #2c3136;
+            --border-strong: #3a4047;
+            /* text */
             --text: #e2e8f0;
             --text-muted: #94a3b8;
             --text-dim: #64748b;
             --accent: #3b82f6;
-            --accent-glow: rgba(59, 130, 246, 0.15);
             --accent-hover: #60a5fa;
-            --green: #10b981;
-            --green-glow: rgba(16, 185, 129, 0.15);
-            --orange: #f59e0b;
-            --orange-glow: rgba(245, 158, 11, 0.15);
             --purple: #8b5cf6;
-            --purple-glow: rgba(139, 92, 246, 0.15);
+            --green: #10b981;
             --red: #ef4444;
+            /* fills, outlines and status marks */
+            --fill: #e6e4df;
+            --focus: #9db4cc;
+            --signal-green: #86b894;
+            --signal-red: #d98277;
+            --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
         }
 
         html { scroll-behavior: smooth; }
@@ -37,12 +45,12 @@
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
         }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
         /* NAV */
         nav {
             position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-            background: rgba(10, 14, 26, 0.85);
-            backdrop-filter: blur(20px);
+            background: var(--bg);
             border-bottom: 1px solid var(--border);
         }
         .nav-inner {
@@ -51,56 +59,46 @@
             padding: 0.75rem 2rem;
         }
         .nav-logo {
-            font-size: 1.25rem; font-weight: 700; color: var(--text);
-            text-decoration: none; display: flex; align-items: center; gap: 0.5rem;
+            font-size: 1.15rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text);
+            text-decoration: none; display: flex; align-items: center; gap: 0.6rem;
         }
         .nav-logo .logo-icon {
-            width: 32px; height: 32px;
-            border-radius: 8px;
+            width: 30px; height: 30px;
+            border-radius: 4px;
             object-fit: contain;
             display: block;
         }
         .nav-links { display: flex; gap: 2rem; align-items: center; }
         .nav-links a {
             color: var(--text-muted); text-decoration: none; font-size: 0.9rem;
-            font-weight: 500; transition: color 0.2s; white-space: nowrap;
+            font-weight: 500; transition: color 0.15s; white-space: nowrap;
         }
         .nav-links a:hover { color: var(--text); }
-        .nav-cta {
-            background: var(--accent) !important; color: white !important;
-            padding: 0.5rem 1.25rem; border-radius: 8px;
-            font-weight: 600 !important; transition: background 0.2s !important;
+        .nav-links a.nav-cta {
+            color: #fff; border: 1px solid var(--fill);
+            padding: 0.45rem 1rem; border-radius: 3px;
+            transition: background 0.15s, color 0.15s;
         }
-        .nav-cta:hover { background: var(--accent-hover) !important; }
+        .nav-links a.nav-cta:hover { background: var(--fill); color: var(--bg); }
 
         /* HERO */
         .hero {
-            padding: 10rem 2rem 6rem;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-        .hero::before {
-            content: '';
-            position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-            background: radial-gradient(ellipse at 50% 0%, var(--accent-glow) 0%, transparent 50%);
-            pointer-events: none;
+            max-width: 1264px; margin: 0 auto;
+            padding: 10rem 2rem 0;
+            display: flex; flex-direction: column; align-items: flex-start;
         }
         .hero-badge {
-            display: inline-flex; align-items: center; gap: 0.5rem;
-            background: var(--bg-card); border: 1px solid var(--border);
-            padding: 0.4rem 1rem; border-radius: 100px;
-            font-size: 0.8rem; color: var(--text-muted); margin-bottom: 2rem;
-            position: relative;
+            font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
+            letter-spacing: 0.06em; text-transform: uppercase;
+            color: var(--text-muted); margin-bottom: 1.5rem;
         }
-        .hero-badge span { color: var(--green); font-weight: 600; }
         .hero h1 {
-            font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800;
-            line-height: 1.1; margin-bottom: 1.5rem;
+            font-size: clamp(2.25rem, 4.6vw, 3.6rem); font-weight: 600;
+            line-height: 1.07; letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
             background: linear-gradient(135deg, var(--text) 0%, var(--text-muted) 100%);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             background-clip: text;
-            position: relative;
         }
         .hero h1 em {
             font-style: normal;
@@ -109,84 +107,89 @@
             background-clip: text;
         }
         .hero p {
-            font-size: 1.2rem; color: var(--text-muted);
-            max-width: 680px; margin: 0 auto 2.5rem;
-            position: relative;
+            font-size: 1.15rem; color: var(--text-muted);
+            max-width: 42rem; margin-bottom: 2.25rem;
         }
-        .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; }
-        .hero-trust {
-            margin-top: 2.5rem; display: flex; gap: 2rem; justify-content: center;
-            flex-wrap: wrap; font-size: 0.85rem; color: var(--text-dim); position: relative;
-        }
-        .hero-trust span { display: inline-flex; align-items: center; gap: 0.4rem; }
-        .hero-trust span::before { content: '\2713'; color: var(--green); font-weight: 700; }
+        .hero-buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+        /* The trust line closes the hero as a ruled strip, so the walkthrough
+           link is drawn above it; the markup order is unchanged. */
         .hero-watch {
-            display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.75rem;
+            order: 1;
+            display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.5rem;
             color: var(--accent-hover); font-size: 0.95rem; font-weight: 500;
-            text-decoration: none; position: relative;
+            text-decoration: underline; text-decoration-color: var(--border-strong);
+            text-underline-offset: 4px;
         }
-        .hero-watch:hover { color: var(--text); }
+        .hero-watch:hover { color: var(--text); text-decoration-color: var(--text); }
         .hero-watch .play {
-            display: inline-flex; align-items: center; justify-content: center;
-            width: 1.9rem; height: 1.9rem; border-radius: 50%; font-size: 0.7rem;
-            background: var(--accent-glow); border: 1px solid rgba(59, 130, 246, 0.4);
-            padding-left: 0.12rem;
+            width: 0; height: 0;
+            border-left: 8px solid currentColor;
+            border-top: 5px solid transparent; border-bottom: 5px solid transparent;
         }
+        .hero-trust {
+            order: 2; align-self: stretch; margin-top: 4.5rem;
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+            border-top: 1px solid var(--border);
+            font-size: 0.95rem; color: var(--text-dim);
+        }
+        .hero-trust span { padding: 1.4rem 1.5rem 1.5rem 0; }
+        .hero-trust span + span { border-left: 1px solid var(--border); padding-left: 1.5rem; }
+
         .btn {
             display: inline-flex; align-items: center; gap: 0.5rem;
-            padding: 0.85rem 2rem; border-radius: 10px;
-            font-size: 1rem; font-weight: 600; text-decoration: none;
-            transition: all 0.2s; border: none; cursor: pointer;
+            padding: 0.8rem 1.4rem; border-radius: 3px;
+            font-family: inherit; font-size: 0.98rem; font-weight: 600; text-decoration: none;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+            border: 1px solid transparent; cursor: pointer;
         }
-        .btn-primary { background: var(--accent); color: white; }
-        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
-        .btn-secondary {
-            background: transparent; color: var(--text);
-            border: 1px solid var(--border);
-        }
-        .btn-secondary:hover { border-color: var(--text-dim); background: var(--bg-card); }
+        .btn-primary { background: var(--fill); color: var(--bg); border-color: var(--fill); }
+        .btn-primary:hover { background: #fff; border-color: #fff; }
+        .btn-secondary { background: transparent; color: var(--text); border-color: var(--border-strong); }
+        .btn-secondary:hover { border-color: var(--fill); }
 
         /* SECTIONS */
         section { padding: 6rem 2rem; }
+        section + section { border-top: 1px solid var(--border); }
+        section.alt { background: var(--bg-alt); }
         .container { max-width: 1200px; margin: 0 auto; }
         .section-label {
-            font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
-            letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.75rem;
+            font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
+            text-transform: uppercase; letter-spacing: 0.06em;
+            color: var(--accent); margin-bottom: 0.9rem;
         }
         .section-title {
-            font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 700;
+            font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 600;
+            line-height: 1.15; letter-spacing: -0.025em;
             margin-bottom: 1rem;
         }
         .section-subtitle {
-            font-size: 1.1rem; color: var(--text-muted); max-width: 600px;
+            font-size: 1.05rem; color: var(--text-muted); max-width: 40rem;
         }
-        .section-header { margin-bottom: 4rem; }
-        .section-header.center { text-align: center; }
-        .section-header.center .section-subtitle { margin: 0 auto; }
+        .section-subtitle a, .fine-print a {
+            color: var(--accent); text-decoration: underline;
+            text-decoration-color: var(--border-strong); text-underline-offset: 3px;
+        }
+        .section-subtitle a:hover, .fine-print a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
+        .section-header { margin-bottom: 3.5rem; }
 
         /* ARCHITECTURE OVERVIEW DIAGRAM */
         .arch-diagram {
             background: var(--bg-card); border: 1px solid var(--border);
-            border-radius: 16px; padding: 3rem;
-            margin-top: 3rem; overflow-x: auto;
+            border-radius: 4px; padding: 2.5rem;
+            overflow-x: auto;
         }
-        .arch-flow {
-            display: flex; align-items: center; justify-content: center;
-            gap: 0.5rem; flex-wrap: wrap; min-width: 700px;
-        }
+        .arch-flow { display: flex; align-items: stretch; min-width: 700px; }
         .arch-node {
-            background: var(--bg); border: 1px solid var(--border);
-            border-radius: 12px; padding: 1.25rem 1.5rem;
-            text-align: center; min-width: 140px;
+            flex: 1; background: var(--bg); border: 1px solid var(--border-strong);
+            border-radius: 3px; padding: 1.1rem 1.25rem;
         }
-        .arch-node .node-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
-        .arch-node .node-label { font-size: 0.85rem; font-weight: 600; }
-        .arch-node .node-detail { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.25rem; }
-        .arch-arrow { color: var(--accent); font-size: 1.5rem; font-weight: 300; flex-shrink: 0; }
-        .arch-note {
-            text-align: center; margin-top: 1.5rem;
-            font-size: 0.85rem; color: var(--text-dim);
+        .arch-node .node-label { font-size: 0.95rem; font-weight: 600; }
+        .arch-node .node-detail { font-size: 0.82rem; color: var(--text-dim); margin-top: 0.2rem; }
+        .arch-arrow {
+            display: flex; align-items: center; padding: 0 0.9rem;
+            color: var(--accent); font-size: 1.1rem; flex-shrink: 0;
         }
+        .arch-note { margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-dim); }
 
         /* FEATURE SPLIT ROWS */
         .feature-row {
@@ -197,30 +200,25 @@
         .feature-row + .feature-row { margin-top: 7rem; }
         .feature-row.reversed .feature-copy { order: 2; }
         .feature-row.reversed .feature-visual { order: 1; }
-        .feature-badge {
-            width: 48px; height: 48px; border-radius: 12px;
-            display: inline-flex; align-items: center; justify-content: center;
-            font-size: 1.35rem; margin-bottom: 1.5rem;
+        .feature-index, .feature-copy .eyebrow {
+            display: inline-block;
+            font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
+            text-transform: uppercase; letter-spacing: 0.06em;
+            margin-bottom: 0.9rem;
         }
-        .feature-badge.blue { background: var(--accent-glow); }
-        .feature-badge.green { background: var(--green-glow); }
-        .feature-badge.orange { background: var(--orange-glow); }
-        .feature-badge.purple { background: var(--purple-glow); }
-        .feature-badge.red { background: rgba(239, 68, 68, 0.15); }
-        .feature-copy .eyebrow {
-            font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
-            letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.6rem;
+        .feature-index { color: var(--text-dim); margin-right: 0.75rem; }
+        .feature-copy .eyebrow { color: var(--accent); }
+        .feature-copy h3 {
+            font-size: 1.7rem; font-weight: 600; line-height: 1.2;
+            letter-spacing: -0.02em; margin-bottom: 1rem;
         }
-        .feature-copy h3 { font-size: 1.85rem; font-weight: 700; line-height: 1.2; margin-bottom: 1rem; }
         .feature-copy > p { color: var(--text-muted); font-size: 1.05rem; margin-bottom: 1.5rem; }
         .feature-list { list-style: none; }
         .feature-list li {
             display: flex; align-items: flex-start; gap: 0.75rem;
             padding: 0.5rem 0; font-size: 0.97rem; color: var(--text);
         }
-        .feature-list li .check {
-            color: var(--green); flex-shrink: 0; margin-top: 0.1rem; font-weight: 700;
-        }
+        .feature-list li .check { color: var(--green); flex-shrink: 0; margin-top: 0.1rem; }
         .feature-list li strong { font-weight: 600; }
         .feature-list li span.txt { color: var(--text-muted); }
 
@@ -230,130 +228,108 @@
         .shot { margin: 0; }
         .shot img {
             display: block; width: 100%; height: auto;
-            background: #f8fafc; border: 1px solid var(--border);
-            border-radius: 12px;
-            box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
+            background: #f8fafc; border: 1px solid var(--border-strong);
+            border-radius: 4px;
         }
-        .shot a { display: block; border-radius: 12px; }
-        .shot a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-        .shot figcaption {
-            margin-top: 0.85rem; text-align: center;
-            font-size: 0.78rem; color: var(--text-dim);
-        }
+        .shot a { display: block; border-radius: 4px; }
+        .shot a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+        .shot figcaption { margin-top: 0.75rem; font-size: 0.8rem; color: var(--text-dim); }
         .shot-narrow { max-width: 440px; margin: 0 auto; }
         .shot-narrow.shot-tall { max-width: 360px; }
         .feature-row.wide-right { grid-template-columns: 5fr 7fr; gap: 3rem; }
         .feature-row.wide-left { grid-template-columns: 7fr 5fr; gap: 3rem; }
 
-        /* button inside the phone illustration */
-        .mf-btn {
-            margin-top: 1.2rem; background: var(--accent); color: #fff;
-            text-align: center; padding: 0.7rem; border-radius: 8px;
-            font-size: 0.85rem; font-weight: 600;
-        }
-
-        /* phone frame */
-        .phone {
-            width: 245px; margin: 0 auto;
-            background: #05070f; border: 8px solid #1b2336; border-radius: 36px;
-            padding: 0; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(0,0,0,0.7);
-            position: relative;
-        }
-        .phone::before { content: ''; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 70px; height: 5px; border-radius: 4px; background: #2a3550; z-index: 5; }
-        .phone-screen { padding: 1.6rem 1.1rem 1.4rem; background: linear-gradient(180deg, #0d1322 0%, #0a0e1a 100%); min-height: 420px; }
-        .phone-app { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 700; margin-bottom: 1.1rem; margin-top: 0.4rem; }
-        .phone-app .lg { width: 20px; height: 20px; border-radius: 6px; background: linear-gradient(135deg, var(--accent), var(--purple)); }
-        .totp-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem; margin-bottom: 0.7rem; }
-        .totp-card .iss { font-size: 0.72rem; color: var(--text-muted); display:flex; justify-content: space-between; }
-        .totp-card .code { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.12em; margin: 0.2rem 0 0.4rem; }
-        .totp-card .ring { display: flex; align-items: center; gap: 0.5rem; }
-        .totp-card .ring .track { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
-        .totp-card .ring .track i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
-        .totp-card .ring small { font-size: 0.65rem; color: var(--text-dim); }
-
         /* bloom filter diagram */
-        .bloom { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 1.75rem; }
-        .bloom-pw { font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 0.85rem; display: flex; justify-content: space-between; align-items: center; }
+        .bloom { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 1.75rem; }
+        .bloom-pw { font-family: var(--mono); font-size: 0.85rem; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 3px; padding: 0.6rem 0.85rem; display: flex; justify-content: space-between; align-items: center; }
         .bloom-bits { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; margin: 1.25rem 0; }
-        .bloom-bits i { aspect-ratio: 1; border-radius: 3px; background: var(--bg); border: 1px solid var(--border); }
-        .bloom-bits i.hit { background: var(--red); border-color: var(--red); box-shadow: 0 0 10px rgba(239,68,68,0.5); }
-        .bloom-arrows { display: flex; justify-content: space-around; color: var(--text-dim); font-size: 0.7rem; margin-bottom: 0.4rem; }
-        .bloom-verdict { display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.9rem; border-radius: 8px; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); font-size: 0.82rem; color: #fca5a5; font-weight: 600; }
-        .bloom-stat { text-align: center; margin-top: 1rem; }
-        .bloom-stat b { font-size: 1.6rem; font-weight: 800; color: var(--text); display: block; }
-        .bloom-stat small { font-size: 0.72rem; color: var(--text-dim); }
+        .bloom-bits i { aspect-ratio: 1; border-radius: 1px; background: var(--bg); border: 1px solid var(--border-strong); }
+        .bloom-bits i.hit { background: var(--signal-red); border-color: var(--signal-red); }
+        .bloom-arrows { display: flex; justify-content: space-around; color: var(--text-dim); font-family: var(--mono); font-size: 0.72rem; margin-top: 1rem; margin-bottom: -0.6rem; }
+        .bloom-verdict { padding: 0.7rem 0.9rem; border-radius: 3px; border: 1px solid var(--signal-red); font-size: 0.85rem; color: #fca5a5; font-weight: 600; }
+        .bloom-stat { margin-top: 1.25rem; }
+        .bloom-stat b { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text); display: block; }
+        .bloom-stat small { font-size: 0.8rem; color: var(--text-dim); }
 
         /* LDAP sync diagram */
-        .ldap { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 2rem 1.5rem; }
-        .ldap-src { text-align: center; background: var(--bg); border: 1px solid var(--accent); border-radius: 10px; padding: 0.85rem; width: 180px; margin: 0 auto 0.5rem; box-shadow: 0 0 25px var(--accent-glow); }
-        .ldap-src .t { font-weight: 700; font-size: 0.85rem; }
-        .ldap-src .s { font-size: 0.68rem; color: var(--text-dim); }
-        .ldap-fan { display: flex; justify-content: center; color: var(--accent); font-size: 1.3rem; }
+        .ldap { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 2rem 1.5rem; }
+        .ldap-src { text-align: center; background: var(--bg); border: 1px solid var(--fill); border-radius: 3px; padding: 0.85rem; width: 200px; margin: 0 auto 0.5rem; }
+        .ldap-src .t { font-weight: 600; font-size: 0.9rem; }
+        .ldap-src .s { font-size: 0.75rem; color: var(--text-dim); }
+        .ldap-fan { display: flex; justify-content: center; color: var(--accent); font-size: 1.1rem; }
         .ldap-targets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; margin-top: 0.5rem; }
-        .ldap-tgt { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 0.7rem 0.8rem; display: flex; align-items: center; gap: 0.6rem; font-size: 0.78rem; }
-        .ldap-tgt .ico { font-size: 1.05rem; }
-        .ldap-tgt .st { margin-left: auto; font-size: 0.6rem; color: var(--green); display: flex; align-items: center; gap: 0.25rem; }
-        .ldap-tgt .st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+        .ldap-tgt { background: var(--bg); border: 1px solid var(--border-strong); border-radius: 3px; padding: 0.7rem 0.8rem; display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; }
+        .ldap-tgt .st { margin-left: auto; font-family: var(--mono); font-size: 0.7rem; color: var(--green); display: flex; align-items: center; gap: 0.35rem; }
+        .ldap-tgt .st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--signal-green); }
 
         /* pipeline (architecture security) */
-        .pipeline {
-            display: flex; align-items: stretch; justify-content: center;
-            gap: 0; flex-wrap: nowrap; min-width: 760px; margin: 0 auto;
-        }
-        .pipe-node { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem 1rem; text-align: center; position: relative; }
-        .pipe-node .pi { font-size: 1.6rem; margin-bottom: 0.5rem; }
-        .pipe-node .pl { font-size: 0.85rem; font-weight: 700; }
-        .pipe-node .pd { font-size: 0.7rem; color: var(--text-dim); margin-top: 0.2rem; }
-        .pipe-link { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 0.6rem; min-width: 64px; }
-        .pipe-link .a { color: var(--accent); font-size: 1.3rem; line-height: 1; }
-        .pipe-link .lbl { font-size: 0.58rem; color: var(--text-dim); margin-top: 0.25rem; text-align: center; }
+        .pipeline { display: flex; align-items: stretch; min-width: 760px; margin: 0 auto; }
+        .pipe-node { flex: 1; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 3px; padding: 1.1rem 1.25rem; }
+        .pipe-node .pl { font-size: 0.95rem; font-weight: 600; }
+        .pipe-node .pd { font-size: 0.82rem; color: var(--text-dim); margin-top: 0.2rem; }
+        .pipe-link { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 0.75rem; min-width: 84px; }
+        .pipe-link .a { color: var(--accent); font-size: 1.1rem; line-height: 1; }
+        .pipe-link .lbl { font-family: var(--mono); font-size: 0.7rem; color: var(--text-dim); margin-top: 0.3rem; text-align: center; white-space: nowrap; }
 
-        /* FEATURES (legacy grid reused for security) */
-        .feature-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 1.25rem; }
-        .feature-icon.blue { background: var(--accent-glow); }
-        .feature-icon.green { background: var(--green-glow); }
-        .feature-icon.orange { background: var(--orange-glow); }
-        .feature-icon.purple { background: var(--purple-glow); }
-
-        /* SECURITY */
-        .security-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; margin-top: 3rem; }
-        .security-item {
-            display: flex; align-items: flex-start; gap: 1rem;
-            background: var(--bg); border: 1px solid var(--border);
-            border-radius: 12px; padding: 1.5rem; transition: border-color 0.2s;
+        /* SECURITY: six cells divided by hairlines. The 1px gap shows the
+           grid's own background, so the column count is fixed per breakpoint
+           to keep every row full. */
+        .security-grid {
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px;
+            background: var(--border); border: 1px solid var(--border);
+            margin-top: 3rem;
         }
-        .security-item:hover { border-color: var(--accent); }
-        .security-check { color: var(--green); font-size: 1.25rem; flex-shrink: 0; margin-top: 0.15rem; }
-        .security-item h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem; }
-        .security-item p { font-size: 0.85rem; color: var(--text-muted); }
+        .security-item { display: flex; align-items: flex-start; gap: 0.9rem; background: var(--bg); padding: 1.6rem 1.5rem; }
+        .security-check { color: var(--green); flex-shrink: 0; }
+        .security-item h4 { font-size: 1rem; font-weight: 600; margin-bottom: 0.3rem; }
+        .security-item p { font-size: 0.9rem; color: var(--text-muted); }
 
         /* PRICING */
-        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 2rem; max-width: 800px; margin: 0 auto; }
-        .pricing-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; }
-        .pricing-card.featured { border-color: var(--accent); box-shadow: 0 0 40px var(--accent-glow); }
-        .pricing-tier { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+        .pricing-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px;
+            background: var(--border); border: 1px solid var(--border);
+            max-width: 920px;
+        }
+        .pricing-card { background: var(--bg); padding: 2.25rem; display: flex; flex-direction: column; }
+        .pricing-tier { font-family: var(--mono); font-size: 0.78rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.75rem; }
         .pricing-tier.free { color: var(--green); }
         .pricing-tier.pro { color: var(--accent); }
-        .pricing-price { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.25rem; }
+        .pricing-price { font-size: 2.5rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 0.4rem; }
+        .pricing-price span { letter-spacing: 0; }
         .pricing-period { font-size: 0.9rem; color: var(--text-dim); margin-bottom: 1.5rem; }
-        .pricing-features { list-style: none; margin-bottom: 2rem; }
-        .pricing-features li { padding: 0.5rem 0; font-size: 0.95rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.75rem; }
-        .pricing-features li::before { content: '\2713'; color: var(--green); font-weight: 700; }
+        .pricing-features { list-style: none; margin-bottom: 2rem; flex: 1; }
+        .pricing-features li { padding: 0.45rem 0; font-size: 0.95rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.75rem; }
+        .pricing-features li::before { content: '\2713'; color: var(--green); }
+        .fine-print { color: var(--text-muted); max-width: 46rem; }
+        .pricing-grid + .fine-print { margin-top: 2.5rem; font-size: 0.95rem; }
+        .fine-print + .fine-print { margin-top: 1rem; font-size: 0.85rem; }
+        .fine-print strong { font-weight: 600; }
 
-        /* CONTACT */
-        .contact-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 3rem; max-width: 640px; margin: 0 auto; }
+        /* CONTACT: heading and direct-contact details on the left, form on the right */
+        #contact .container {
+            display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+            grid-template-rows: auto 1fr;
+            column-gap: 4rem; align-items: start;
+        }
+        #contact .section-header { margin-bottom: 2rem; }
+        #contact .contact-card { grid-column: 2; grid-row: 1 / span 2; }
+        #contact .fine-print { grid-column: 1; grid-row: 2; font-size: 0.9rem; }
+        .contact-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 2.25rem; }
         .form-group { margin-bottom: 1.25rem; }
         .form-group label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-muted); }
         .form-group input, .form-group textarea, .form-group select {
-            width: 100%; padding: 0.75rem 1rem;
-            background: var(--bg); border: 1px solid var(--border);
-            border-radius: 8px; color: var(--text); font-family: inherit;
-            font-size: 0.95rem; transition: border-color 0.2s;
+            width: 100%; padding: 0.7rem 0.9rem;
+            background: var(--bg); border: 1px solid var(--border-strong);
+            border-radius: 3px; color: var(--text); font-family: inherit;
+            font-size: 0.95rem; transition: border-color 0.15s;
         }
-        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
+        .form-group input::placeholder, .form-group textarea::placeholder { color: var(--text-dim); opacity: 1; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--fill);
+        }
         .form-group textarea { resize: vertical; min-height: 120px; }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-        .form-submit { width: 100%; margin-top: 0.5rem; }
+        .form-submit { width: 100%; margin-top: 0.5rem; justify-content: center; }
         .form-submit[disabled] { opacity: 0.6; cursor: default; }
         .form-status { margin-top: 1rem; font-size: 0.9rem; line-height: 1.5; display: none; }
         .form-status.show { display: block; }
@@ -361,7 +337,7 @@
         .form-status.err { color: var(--red); }
 
         /* FOOTER */
-        footer { border-top: 1px solid var(--border); padding: 3rem 2rem; }
+        footer { border-top: 1px solid var(--border); padding: 2.5rem 2rem 3rem; }
         .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
         .footer-text { font-size: 0.85rem; color: var(--text-dim); }
         .footer-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
@@ -370,15 +346,20 @@
 
         /* MOBILE NAV */
         .nav-toggle { display: none; background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; padding: 0.5rem; z-index: 101; -webkit-tap-highlight-color: transparent; }
-        /* The links need about 1,060px on one line at the 2rem gap and 975px at
+        /* The links need about 1,040px on one line at the 2rem gap and 955px at
            1.25rem; below that they collapse behind the toggle. */
         @media (max-width: 1100px) {
             .nav-links { gap: 1.25rem; }
         }
         @media (max-width: 1000px) {
-            .nav-links { display: none !important; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: rgba(10, 14, 26, 0.98); border-bottom: 1px solid var(--border); padding: 1rem 2rem; gap: 1rem; z-index: 100; }
+            .nav-links { display: none !important; flex-direction: column; align-items: flex-start; position: absolute; top: 100%; left: 0; right: 0; background: var(--bg); border-bottom: 1px solid var(--border); padding: 1rem 2rem 1.25rem; gap: 1rem; z-index: 100; }
             .nav-links.open { display: flex !important; }
             .nav-toggle { display: block; }
+        }
+        @media (max-width: 900px) {
+            .security-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #contact .container { display: block; }
+            #contact .contact-card { margin-bottom: 2rem; }
         }
         @media (max-width: 880px) {
             .feature-row, .feature-row.wide-right, .feature-row.wide-left { grid-template-columns: 1fr; gap: 2rem; }
@@ -387,11 +368,18 @@
             .feature-row + .feature-row { margin-top: 4.5rem; }
         }
         @media (max-width: 768px) {
-            .hero { padding: 8rem 1.5rem 4rem; }
+            .hero { padding: 8rem 1.5rem 0; }
+            .hero-trust { grid-template-columns: 1fr; margin-top: 3rem; }
+            .hero-trust span { padding: 0.9rem 0; }
+            .hero-trust span + span { border-left: none; border-top: 1px solid var(--border); padding-left: 0; }
             .arch-diagram { padding: 1.5rem; }
             .form-row { grid-template-columns: 1fr; }
             .pricing-grid { grid-template-columns: 1fr; }
+            .pricing-card, .contact-card { padding: 1.5rem; }
             section { padding: 4.5rem 1.5rem; }
+        }
+        @media (max-width: 600px) {
+            .security-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -420,7 +408,7 @@
 <!-- HERO -->
 <section class="hero">
     <div class="hero-badge">
-        <span>&#9679;</span> Self-service identity security for Active Directory
+        Self-service identity security for Active Directory
     </div>
     <h1>Self-Service Password Management<br>for <em>Active Directory</em></h1>
     <p>Cut helpdesk tickets, enforce MFA across your domain, block breached credentials, and sync passwords everywhere they're needed — all on-premises, with zero plaintext leaving your network.</p>
@@ -433,13 +421,13 @@
         <span>No cloud dependency</span>
         <span>Deploys in under an hour</span>
     </div>
-    <a href="/support/#installation" class="hero-watch"><span class="play" aria-hidden="true">&#9654;</span> Watch the 5-minute installation walkthrough</a>
+    <a href="/support/#installation" class="hero-watch"><span class="play" aria-hidden="true"></span> Watch the 5-minute installation walkthrough</a>
 </section>
 
 <!-- PRODUCT OVERVIEW -->
 <section id="overview">
     <div class="container">
-        <div class="section-header center">
+        <div class="section-header">
             <div class="section-label">Overview</div>
             <h2 class="section-title">One platform for the entire password lifecycle</h2>
             <p class="section-subtitle">ADPassSync checks password changes right at the domain controller, enforces your policy, blocks breached passwords, and gives users a secure self-service reset portal with MFA — without ever sending credentials to the cloud.</p>
@@ -447,25 +435,21 @@
         <div class="arch-diagram">
             <div class="arch-flow">
                 <div class="arch-node">
-                    <div class="node-icon">&#128100;</div>
                     <div class="node-label">User</div>
-                    <div class="node-detail">Portal, phone, or logon screen</div>
+                    <div class="node-detail">Portal or logon screen</div>
                 </div>
                 <div class="arch-arrow">&#8594;</div>
                 <div class="arch-node">
-                    <div class="node-icon">&#128272;</div>
                     <div class="node-label">Policy &amp; MFA</div>
                     <div class="node-detail">Verify &amp; enforce rules</div>
                 </div>
                 <div class="arch-arrow">&#8594;</div>
                 <div class="arch-node">
-                    <div class="node-icon">&#127970;</div>
                     <div class="node-label">Active Directory</div>
                     <div class="node-detail">Password set on the DC</div>
                 </div>
                 <div class="arch-arrow">&#8594;</div>
                 <div class="arch-node">
-                    <div class="node-icon">&#128260;</div>
                     <div class="node-label">LDAP Targets</div>
                     <div class="node-detail">Downstream sync</div>
                 </div>
@@ -478,9 +462,9 @@
 </section>
 
 <!-- FEATURES -->
-<section id="features" style="background: var(--bg-card);">
+<section id="features" class="alt">
     <div class="container">
-        <div class="section-header center">
+        <div class="section-header">
             <div class="section-label">Features</div>
             <h2 class="section-title">Everything you need to secure AD passwords</h2>
             <p class="section-subtitle">Six capabilities, one lightweight deployment. Explore what each one does.</p>
@@ -489,7 +473,7 @@
         <!-- 1. Self-Service Password Reset -->
         <div class="feature-row">
             <div class="feature-copy">
-                <div class="feature-badge blue">&#128274;</div>
+                <div class="feature-index">01</div>
                 <div class="eyebrow">Self-Service Reset</div>
                 <h3>Users reset their own passwords — securely</h3>
                 <p>A clean, MFA-protected web portal lets users reset or unlock their Active Directory account in under a minute, from any device. The #1 helpdesk call disappears.</p>
@@ -517,12 +501,12 @@
                 </figure>
             </div>
             <div class="feature-copy">
-                <div class="feature-badge green">&#128737;</div>
+                <div class="feature-index">02</div>
                 <div class="eyebrow">Multi-Factor Authentication</div>
                 <h3>MFA on every reset — without per-user fees</h3>
                 <p>Users enroll a second factor through the same self-service portal. Choose the providers that fit your environment and enforce them on every password operation.</p>
                 <ul class="feature-list">
-                    <li><span class="check">&#10003;</span><span><strong>TOTP authenticator apps</strong> <span class="txt">— Google Authenticator, Authy, or the ADPassSync app.</span></span></li>
+                    <li><span class="check">&#10003;</span><span><strong>TOTP authenticator apps</strong> <span class="txt">— Google Authenticator, Microsoft Authenticator, Authy and similar.</span></span></li>
                     <li><span class="check">&#10003;</span><span><strong>WebAuthn / FIDO2</strong> <span class="txt">— hardware keys &amp; platform biometrics.</span></span></li>
                     <li><span class="check">&#10003;</span><span><strong>Email, SMS &amp; Duo Security</strong> <span class="txt">— meet users where they are.</span></span></li>
                     <li><span class="check">&#10003;</span><span><strong>No separate MFA fees</strong> <span class="txt">— every provider included for every account.</span></span></li>
@@ -533,7 +517,7 @@
         <!-- 3. Password Policy Engine -->
         <div class="feature-row wide-right">
             <div class="feature-copy">
-                <div class="feature-badge purple">&#128220;</div>
+                <div class="feature-index">03</div>
                 <div class="eyebrow">Password Policy Engine</div>
                 <h3>Go far beyond AD's built-in policy</h3>
                 <p>Active Directory's native policy stops at length and complexity. ADPassSync adds 10+ configurable rule types so you can block weak, predictable, and guessable passwords before they're ever set.</p>
@@ -562,12 +546,12 @@
                         <i></i><i></i><i class="hit"></i><i></i><i></i><i></i><i></i><i class="hit"></i><i></i><i></i><i></i><i></i><i class="hit"></i><i></i><i></i><i></i>
                         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
                     </div>
-                    <div class="bloom-verdict"><span>&#9888;</span> Match found &mdash; password seen in known breaches. Rejected.</div>
+                    <div class="bloom-verdict">Match found &mdash; password seen in known breaches. Rejected.</div>
                     <div class="bloom-stat"><b>800M+</b><small>compromised passwords checked in-memory, in microseconds</small></div>
                 </div>
             </div>
             <div class="feature-copy">
-                <div class="feature-badge red">&#128680;</div>
+                <div class="feature-index">04</div>
                 <div class="eyebrow">Breached Password Detection</div>
                 <h3>Stop compromised passwords at the door</h3>
                 <p>New passwords are checked against a blocklist built from over 800 million passwords exposed in public breaches — in real time, entirely offline. The blocklist is a Bloom filter that contains no passwords, and no password or hash ever leaves your network.</p>
@@ -583,7 +567,7 @@
         <!-- 5. LDAP Sync -->
         <div class="feature-row">
             <div class="feature-copy">
-                <div class="feature-badge blue">&#128260;</div>
+                <div class="feature-index">05</div>
                 <div class="eyebrow">LDAP Target Sync</div>
                 <h3>One password, consistent everywhere</h3>
                 <p>When a user changes their AD password, ADPassSync can push that change to downstream LDAP directories and applications — keeping every system in sync without forcing users to juggle multiple credentials.</p>
@@ -597,15 +581,15 @@
             <div class="feature-visual">
                 <div class="ldap">
                     <div class="ldap-src">
-                        <div class="t">&#127970; Active Directory</div>
+                        <div class="t">Active Directory</div>
                         <div class="s">Password change detected</div>
                     </div>
-                    <div class="ldap-fan">&#11167;</div>
+                    <div class="ldap-fan" aria-hidden="true">&#8595;</div>
                     <div class="ldap-targets">
-                        <div class="ldap-tgt"><span class="ico">&#128193;</span> OpenLDAP <span class="st">synced</span></div>
-                        <div class="ldap-tgt"><span class="ico">&#128737;</span> FreeIPA <span class="st">synced</span></div>
-                        <div class="ldap-tgt"><span class="ico">&#9881;</span> GitLab <span class="st">synced</span></div>
-                        <div class="ldap-tgt"><span class="ico">&#128202;</span> Jira <span class="st">synced</span></div>
+                        <div class="ldap-tgt">OpenLDAP <span class="st">synced</span></div>
+                        <div class="ldap-tgt">FreeIPA <span class="st">synced</span></div>
+                        <div class="ldap-tgt">GitLab <span class="st">synced</span></div>
+                        <div class="ldap-tgt">Jira <span class="st">synced</span></div>
                     </div>
                 </div>
             </div>
@@ -616,7 +600,7 @@
 <!-- ARCHITECTURE & SECURITY -->
 <section id="architecture">
     <div class="container">
-        <div class="section-header center">
+        <div class="section-header">
             <div class="section-label">Architecture &amp; Security</div>
             <h2 class="section-title">Security isn't a feature — it's the foundation</h2>
             <p class="section-subtitle">ADPassSync deploys as a distributed pipeline across your AD infrastructure. Password changes are envelope-encrypted at the domain controller, and only the central service you run can decrypt them.</p>
@@ -624,25 +608,21 @@
         <div class="arch-diagram">
             <div class="pipeline">
                 <div class="pipe-node">
-                    <div class="pi">&#128451;</div>
                     <div class="pl">Password Filter DLL</div>
                     <div class="pd">Runs on each DC</div>
                 </div>
                 <div class="pipe-link"><span class="a">&#8594;</span><span class="lbl">named pipe</span></div>
                 <div class="pipe-node">
-                    <div class="pi">&#9881;</div>
                     <div class="pl">Agent</div>
                     <div class="pd">Encrypt &amp; queue</div>
                 </div>
                 <div class="pipe-link"><span class="a">&#8594;</span><span class="lbl">mTLS</span></div>
                 <div class="pipe-node">
-                    <div class="pi">&#128259;</div>
                     <div class="pl">Relay</div>
                     <div class="pd">Bridges air-gapped DCs</div>
                 </div>
                 <div class="pipe-link"><span class="a">&#8594;</span><span class="lbl">mTLS</span></div>
                 <div class="pipe-node">
-                    <div class="pi">&#127760;</div>
                     <div class="pl">Central Service</div>
                     <div class="pd">DMZ / web portal</div>
                 </div>
@@ -681,7 +661,7 @@
 </section>
 
 <!-- ADMIN CONSOLE -->
-<section style="background: var(--bg-card);">
+<section class="alt">
     <div class="container">
         <div class="feature-row wide-left">
             <div class="feature-visual">
@@ -691,59 +671,15 @@
                 </figure>
             </div>
             <div class="feature-copy">
-                <div class="feature-badge orange">&#128202;</div>
+                <div class="feature-index">06</div>
                 <div class="eyebrow">Admin Console</div>
                 <h3>Full visibility and control in one place</h3>
-                <p>A web-based admin console gives IT a real-time view of reset activity, MFA enrollment, blocked breaches, and license usage — plus the tools to manage users and policy across the domain.</p>
+                <p>The web-based admin console opens on a dashboard that shows what needs your attention, whether every component is connected, and the password rules currently in force, written in plain words. Policy, portals, monitoring and licensing are one click away.</p>
                 <ul class="feature-list">
-                    <li><span class="check">&#10003;</span><span><strong>License management</strong> <span class="txt">— track seats and deploy license files via AD.</span></span></li>
-                    <li><span class="check">&#10003;</span><span><strong>Complete audit trail</strong> <span class="txt">— every reset, MFA event &amp; policy decision, searchable.</span></span></li>
-                    <li><span class="check">&#10003;</span><span><strong>User management</strong> <span class="txt">— unlock accounts, reset MFA, and review per-user history.</span></span></li>
-                    <li><span class="check">&#10003;</span><span><strong>At-a-glance metrics</strong> <span class="txt">— resets, enrollment rate &amp; breaches blocked.</span></span></li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- MOBILE APP -->
-<section>
-    <div class="container">
-        <div class="feature-row reversed">
-            <div class="feature-visual">
-                <div class="phone">
-                    <div class="phone-screen">
-                        <div class="phone-app"><span class="lg"></span> ADPassSync</div>
-                        <div style="font-size:0.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem;">Authenticator</div>
-                        <div class="totp-card">
-                            <div class="iss"><span>Acme Corp (AD)</span><span>&#9203;</span></div>
-                            <div class="code">482&nbsp;913</div>
-                            <div class="ring"><div class="track"><i style="width:38%"></i></div><small>11s</small></div>
-                        </div>
-                        <div class="totp-card">
-                            <div class="iss"><span>VPN Gateway</span><span>&#9203;</span></div>
-                            <div class="code">205&nbsp;774</div>
-                            <div class="ring"><div class="track"><i style="width:72%"></i></div><small>21s</small></div>
-                        </div>
-                        <div class="totp-card">
-                            <div class="iss"><span>GitLab</span><span>&#9203;</span></div>
-                            <div class="code">639&nbsp;018</div>
-                            <div class="ring"><div class="track"><i style="width:55%"></i></div><small>16s</small></div>
-                        </div>
-                        <div class="mf-btn" style="margin-top:1rem;">&#128247; Scan QR code</div>
-                    </div>
-                </div>
-            </div>
-            <div class="feature-copy">
-                <div class="feature-badge green">&#128241;</div>
-                <div class="eyebrow">Mobile App</div>
-                <h3>A second factor in every user's pocket</h3>
-                <p>The ADPassSync mobile app doubles as a TOTP authenticator and a self-service reset tool — so users can secure their account and recover access without ever calling the helpdesk.</p>
-                <ul class="feature-list">
-                    <li><span class="check">&#10003;</span><span><strong>Built-in TOTP authenticator</strong> <span class="txt">— rolling 6-digit codes for AD and beyond.</span></span></li>
-                    <li><span class="check">&#10003;</span><span><strong>Reset from your phone</strong> <span class="txt">— change your AD password on the go.</span></span></li>
-                    <li><span class="check">&#10003;</span><span><strong>QR-code enrollment</strong> <span class="txt">— scan to add a new account in seconds.</span></span></li>
-                    <li><span class="check">&#10003;</span><span><strong>Push-ready</strong> <span class="txt">— approve sign-ins with a single tap.</span></span></li>
+                    <li><span class="check">&#10003;</span><span><strong>Needs attention</strong> <span class="txt">— configuration problems are flagged at the top, with a link to the page that fixes them.</span></span></li>
+                    <li><span class="check">&#10003;</span><span><strong>Component health</strong> <span class="txt">— the service, the relay and each domain controller agent, with version and connection status.</span></span></li>
+                    <li><span class="check">&#10003;</span><span><strong>Activity log</strong> <span class="txt">— what administrators, helpdesk staff and users did, with export to your SIEM.</span></span></li>
+                    <li><span class="check">&#10003;</span><span><strong>Delegated helpdesk</strong> <span class="txt">— choose which staff can reset passwords, unlock accounts and force MFA re-enrollment, and for which groups or OUs.</span></span></li>
                 </ul>
             </div>
         </div>
@@ -751,9 +687,9 @@
 </section>
 
 <!-- PRICING -->
-<section id="pricing" style="background: var(--bg-card);">
+<section id="pricing" class="alt">
     <div class="container">
-        <div class="section-header center">
+        <div class="section-header">
             <div class="section-label">Pricing</div>
             <h2 class="section-title">Start free. Scale when you're ready.</h2>
             <p class="section-subtitle">Free for up to 50 Active Directory users. No credit card required.</p>
@@ -787,15 +723,15 @@
                 <a href="/portal/" class="btn btn-primary" style="width:100%; justify-content:center;">Sign in to upgrade</a>
             </div>
         </div>
-        <p class="section-subtitle" style="text-align:center; margin:2.5rem auto 0; font-size:0.95rem;">
+        <p class="fine-print">
             A <strong>user</strong> is any identity counted as an active Active Directory object &mdash; any account that has a password.
-            <a href="#contact" style="color:var(--accent); text-decoration:none;">Contact us</a> for special pricing on non-human accounts (service, machine &amp; shared accounts).
+            <a href="#contact">Contact us</a> for special pricing on non-human accounts (service, machine &amp; shared accounts).
         </p>
-        <p class="section-subtitle" style="text-align:center; margin:1rem auto 0; font-size:0.85rem;">
+        <p class="fine-print">
             Prices in US dollars, plus applicable taxes. Professional renews every year until you cancel, with a
-            <a href="/legal/refund-policy.html" style="color:var(--accent); text-decoration:none;">30-day money-back guarantee</a>.
+            <a href="/legal/refund-policy.html">30-day money-back guarantee</a>.
             Orders are processed by our reseller and merchant of record, Dodo Payments, under our
-            <a href="/legal/terms.html" style="color:var(--accent); text-decoration:none;">Terms of Sale</a>.
+            <a href="/legal/terms.html">Terms of Sale</a>.
         </p>
     </div>
 </section>
@@ -803,7 +739,7 @@
 <!-- CONTACT -->
 <section id="contact">
     <div class="container">
-        <div class="section-header center">
+        <div class="section-header">
             <div class="section-label">Contact</div>
             <h2 class="section-title">Get in touch</h2>
             <p class="section-subtitle">Questions about ADPassSync? Want to discuss pricing for your organization? We'd love to hear from you.</p>
@@ -857,8 +793,8 @@
                 <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
             </form>
         </div>
-        <p class="section-subtitle" style="text-align:center; margin:2rem auto 0; font-size:0.9rem;">
-            Or email <a href="mailto:sales@adargus.com" style="color:var(--accent); text-decoration:none;">sales@adargus.com</a><br>
+        <p class="fine-print">
+            Or email <a href="mailto:sales@adargus.com">sales@adargus.com</a><br>
             AD Argus Cybersecurity Corporation &middot; 136 Lynx Pl., Princeton, BC V0X 1W0, Canada
         </p>
     </div>

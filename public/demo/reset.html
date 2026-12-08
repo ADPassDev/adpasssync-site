@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Self-Service Portal — ADPassSync Demo</title>
   <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="/brand/logo.png">
   <link rel="stylesheet" href="/fonts/inter.css">
+  <link rel="stylesheet" href="css/portal.css">
   <link rel="stylesheet" href="css/demo.css">
 </head>
-<body class="theme-light">
+<body class="demo-portal">
   <div class="demo-ribbon">
     <span><span class="dot">&#9679;</span> <strong>Sandbox</strong> — Self-Service Portal demo</span>
     <span class="sep">|</span>
@@ -17,27 +19,24 @@
     <a href="admin.html">Admin Console &rarr;</a>
   </div>
 
-  <div class="ss-shell">
-    <div class="ss-card">
-      <div class="ss-brand"><img src="/brand/logo.png" alt=""></div>
-      <div class="ss-title">ADPassSync</div>
-      <p class="ss-sub">Self-Service Portal</p>
-
-      <div class="ss-tabs" id="tabs">
-        <button class="ss-tab active" data-view="home">Home</button>
-        <button class="ss-tab" data-view="reset">Reset Password</button>
-        <button class="ss-tab" data-view="change">Change Password</button>
-        <button class="ss-tab" data-view="unlock">Unlock Account</button>
-        <button class="ss-tab" data-view="mfa">Enroll MFA</button>
+  <!-- From here down: the product's portal layout (templates/reset/layout.html). -->
+  <div class="reset-container">
+    <div class="reset-card">
+      <div class="reset-header">
+        <img class="reset-default-logo" src="/brand/logo.png" alt="ADPassSync" width="52" height="52">
+        <h1>ADPassSync</h1>
+        <h2 id="subtitle">Self-Service Portal</h2>
       </div>
-
+      <nav class="reset-nav" id="nav"></nav>
       <div id="view"></div>
-
-      <p class="ss-foot">Contact your IT help desk if you need assistance.</p>
+    </div>
+    <div class="reset-footer">
+      <p id="footer-text">Contact your IT help desk if you need assistance.</p>
+      <nav class="lang-switcher" id="langs" aria-label="Language"></nav>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="demo-toast" id="toast" role="status"></div>
 
   <script src="js/demo-state.js"></script>
   <script src="js/demo-reset.js"></script>
