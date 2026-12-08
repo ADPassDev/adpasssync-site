@@ -201,7 +201,7 @@
           '<dt>Downloaded</dt><dd>' + (lic.downloaded_at ? escapeText(new Date(lic.downloaded_at * 1000).toLocaleString()) : 'Not yet') + '</dd>' +
         '</dl>' +
         '<details style="margin-top:1rem"><summary class="muted">Show license.json</summary>' +
-        '<pre class="mono" style="margin-top:0.5rem;white-space:pre-wrap;background:#0d1422;padding:1rem;border-radius:8px;border:1px solid var(--border-strong)">' +
+        '<pre class="mono" style="margin-top:0.5rem;white-space:pre-wrap;background:var(--bg);padding:1rem;border-radius:3px;border:1px solid var(--border-strong)">' +
         escapeText(lic.license_json) + '</pre></details>';
     } else {
       html += '<p class="muted" style="margin-top:1rem">No current license file.</p>';
