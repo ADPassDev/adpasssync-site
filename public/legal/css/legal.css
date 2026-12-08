@@ -9,12 +9,14 @@
     --bg-card-hover: #1f2326;
     --border: #2c3136;
     --border-strong: #3a4047;
-    --text: #e6e4df;
-    --text-muted: #a3a7ac;
-    --text-dim: #8b9096;
-    --accent: #9db4cc;
-    --accent-hover: #c2d2e2;
-    --green: #86b894;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --green: #10b981;
+    --fill: #e6e4df;
+    --focus: #9db4cc;
     --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
@@ -66,11 +68,11 @@ nav {
 }
 .nav-links a:hover { color: var(--text); }
 .nav-links a.nav-cta {
-    color: var(--text); border: 1px solid var(--text);
+    color: #fff; border: 1px solid var(--fill);
     padding: 0.45rem 1rem; border-radius: 3px;
     transition: background 0.15s, color 0.15s;
 }
-.nav-links a.nav-cta:hover { background: var(--text); color: var(--bg); }
+.nav-links a.nav-cta:hover { background: var(--fill); color: var(--bg); }
 
 /* PAGE */
 .page {
@@ -85,6 +87,9 @@ nav {
 .page-title {
     font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 600;
     line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 1rem;
+    background: linear-gradient(135deg, var(--text) 0%, var(--text-muted) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 .page-subtitle {
     font-size: 1.05rem; color: var(--text-muted);
@@ -117,7 +122,7 @@ nav {
 .toc ol li a {
     color: var(--text-muted); text-decoration: none;
 }
-.toc ol li a:hover { color: var(--text); }
+.toc ol li a:hover { color: var(--accent); }
 
 .preamble {
     background: var(--bg-card); border: 1px solid var(--border);
@@ -187,8 +192,8 @@ footer {
 }
 
 /* Links and contact details inside the legal text */
-.legal a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
-.legal a:hover { text-decoration-color: var(--text); }
+.legal a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.legal a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .legal strong { color: var(--text); font-weight: 600; }
 .legal address {
     font-style: normal; color: var(--text-muted);
@@ -196,5 +201,5 @@ footer {
     border-radius: 4px; padding: 1rem 1.25rem; margin-bottom: 1rem;
     font-size: 0.95rem; line-height: 1.6;
 }
-.preamble a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
-.preamble a:hover { text-decoration-color: var(--text); }
+.preamble a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.preamble a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
