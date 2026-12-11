@@ -31,7 +31,7 @@
     app.innerHTML =
       '<div class="login-wrap"><div class="login-box">' +
         '<div class="login-brand">' +
-          '<img src="/brand/logo.png" alt="ADPassSync" width="48" height="48">' +
+          '<img src="/brand/adpasssync-mark.svg" alt="ADPassSync" width="48" height="48">' +
           '<h1>ADPassSync</h1>' +
           '<h2>Helpdesk Portal</h2>' +
         '</div>' +
@@ -64,7 +64,7 @@
     app.innerHTML =
       '<header class="con-top">' +
         '<div class="con-brand">' +
-          '<img src="/brand/logo.png" alt="ADPassSync" width="28" height="28">' +
+          '<img src="/brand/adpasssync-mark.svg" alt="ADPassSync" width="28" height="28">' +
           '<span>ADPassSync</span>' +
           '<span class="badge">Helpdesk</span>' +
         '</div>' +
