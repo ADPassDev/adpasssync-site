@@ -7,8 +7,8 @@
    helpdesk demo: a user-lookup table with status pills and per-row actions. */
 
 :root {
-  --accent: #3b82f6;
-  --accent-hover: #2563eb;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
   --green: #10b981;
   --orange: #f59e0b;
   --red: #ef4444;

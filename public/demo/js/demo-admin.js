@@ -32,7 +32,7 @@
   function renderLogin() {
     app.innerHTML =
       '<div class="login-container"><div class="login-card">' +
-        '<img class="login-logo" src="/brand/logo.png" alt="ADPassSync" width="56" height="56">' +
+        '<img class="login-logo" src="/brand/adpasssync-mark-on-light.svg" alt="ADPassSync" width="56" height="56">' +
         '<h1>ADPassSync</h1>' +
         '<h2>Admin Console</h2>' +
         '<form id="login">' +
@@ -85,7 +85,7 @@
       '<div class="layout">' +
         '<nav class="sidebar" aria-label="Admin console">' +
           '<div class="sidebar-header"><div class="sidebar-brand">' +
-            '<img class="sidebar-logo" src="/brand/logo.png" alt="ADPassSync" width="28" height="28">' +
+            '<img class="sidebar-logo" src="/brand/adpasssync-mark.svg" alt="ADPassSync" width="28" height="28">' +
             '<div><h2>ADPassSync</h2><span class="badge">Admin</span></div>' +
           '</div></div>' +
           '<ul class="nav-links">' +
