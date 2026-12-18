@@ -101,45 +101,49 @@ CREATE TABLE IF NOT EXISTS purchases (
 
 CREATE INDEX IF NOT EXISTS idx_purchases_customer_id ON purchases(customer_id);
 
--- Dodo Payments (see migrations/0003_dodo.sql for what each table holds).
--- Portal account <-> Dodo customer (cus_...).
-CREATE TABLE IF NOT EXISTS dodo_customers (
-  customer_id       TEXT PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE,
-  dodo_customer_id  TEXT NOT NULL UNIQUE,
-  created_at        INTEGER NOT NULL DEFAULT (unixepoch())
+-- FastSpring (see migrations/0004_fastspring.sql for what each table holds).
+-- Portal account <-> FastSpring account.
+CREATE TABLE IF NOT EXISTS fastspring_accounts (
+  customer_id    TEXT PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE,
+  fs_account_id  TEXT NOT NULL UNIQUE,
+  created_at     INTEGER NOT NULL DEFAULT (unixepoch())
 );
 
--- One row per Dodo subscription (sub_...), the Professional product only.
-CREATE TABLE IF NOT EXISTS dodo_subscriptions (
+-- One row per FastSpring subscription, the Professional product only.
+CREATE TABLE IF NOT EXISTS fastspring_subscriptions (
   id               TEXT PRIMARY KEY,
   customer_id      TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
-  status           TEXT NOT NULL,     -- pending | active | on_hold | past_due | paused | cancelled | failed | expired
+  status           TEXT NOT NULL,     -- active | overdue | canceled | paused | trial | deactivated
   quantity         INTEGER NOT NULL,  -- active AD users paid for
   paid_through     INTEGER,           -- end of the latest billing period a payment covered
   next_billing_at  INTEGER,
-  cancel_at        INTEGER,           -- set when it's cancelled at its next billing date
-  refunded_at      INTEGER,           -- a full refund or lost dispute ended the paid term
+  cancel_at        INTEGER,           -- set when it's canceled and deactivates at period end
+  refunded_at      INTEGER,           -- a full refund or chargeback ended the paid term
   ended_by         TEXT,              -- 'refund' or 'chargeback': which one
+  live             INTEGER NOT NULL DEFAULT 1,  -- 0 for a test order
   created_at       INTEGER NOT NULL DEFAULT (unixepoch()),
   updated_at       INTEGER NOT NULL DEFAULT (unixepoch())
 );
-CREATE INDEX IF NOT EXISTS idx_dodo_subscriptions_customer ON dodo_subscriptions(customer_id);
+CREATE INDEX IF NOT EXISTS idx_fastspring_subscriptions_customer ON fastspring_subscriptions(customer_id);
 
--- Payments seen, so refunds and disputes (which name only the payment) can be
--- traced to their subscription and kind of charge.
-CREATE TABLE IF NOT EXISTS dodo_payments (
-  payment_id       TEXT PRIMARY KEY,
-  subscription_id  TEXT,
-  charge_type      TEXT,              -- new | renewal | plan_change | on_demand
+-- Orders seen, so returns (which name only the original order) can be traced
+-- to their subscription and kind of charge.
+CREATE TABLE IF NOT EXISTS fastspring_orders (
+  order_id         TEXT PRIMARY KEY,
+  subscription_id  TEXT NOT NULL,
+  kind             TEXT NOT NULL,     -- purchase | renewal | proration
+  sequence         INTEGER,           -- the subscription's billing period it paid for
   created_at       INTEGER NOT NULL DEFAULT (unixepoch())
 );
+CREATE INDEX IF NOT EXISTS idx_fastspring_orders_subscription ON fastspring_orders(subscription_id, sequence);
 
--- Webhook deliveries already processed. webhook-id stays the same when Dodo
--- retries a delivery.
-CREATE TABLE IF NOT EXISTS dodo_webhook_events (
-  webhook_id    TEXT PRIMARY KEY,
+-- Webhook events already processed. FastSpring's automatic retries keep the
+-- event ID.
+CREATE TABLE IF NOT EXISTS fastspring_events (
+  event_id      TEXT PRIMARY KEY,
   event_type    TEXT NOT NULL,
-  occurred_at   TEXT NOT NULL,
+  live          INTEGER NOT NULL DEFAULT 1,
+  occurred_at   INTEGER,              -- the event's `created`, epoch ms
   processed_at  INTEGER NOT NULL DEFAULT (unixepoch())
 );
 
