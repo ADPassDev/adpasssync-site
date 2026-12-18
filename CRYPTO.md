@@ -12,11 +12,11 @@ AES-256, SHA-256 and HMAC-SHA256 with long random inputs stay safe.
 | --- | --- | --- | --- |
 | License file signature | RSA-2048 PKCS#1 v1.5 / SHA-256 | No | **Now hybrid**: ML-DSA-65 added next to RSA (below) |
 | Session cookie, magic-link token | 256-bit random token, stored as SHA-256 | Yes | Unchanged |
-| Dodo webhook authentication | HMAC-SHA256 (Standard Webhooks) | Yes | Unchanged; Dodo sets the scheme |
+| FastSpring webhook authentication | HMAC-SHA256 (`X-FS-Signature`) | Yes | Unchanged; FastSpring sets the scheme |
 | Full bloom filter key (`adppass_…`) | 128-bit random bearer token | Yes (see exceptions) | Unchanged |
 | Download checksums | SHA-256 | Yes | Unchanged |
 | HTTPS to visitors | TLS at Cloudflare's edge | Key agreement yes, certificates no | Outside this repo (see exceptions) |
-| HTTPS to Resend and Dodo | TLS from Cloudflare | Depends on both ends | Outside this repo |
+| HTTPS to Resend and FastSpring | TLS from Cloudflare | Depends on both ends | Outside this repo |
 
 ## Hybrid license signature
 
@@ -50,7 +50,7 @@ Until both secrets are set, licenses are RSA-only and nothing changes.
 1. Confirm the Worker is on the Workers Paid plan. Measured locally in V8,
    signing costs about 10 ms of CPU per license and about 50 ms the first
    time in a fresh isolate, against Workers Free's 10 ms limit per request.
-   Licenses are issued inside the Dodo webhook handler, and a request killed
+   Licenses are issued inside the FastSpring webhook handler, and a request killed
    for CPU can't be caught there the way an ordinary signing error is.
 2. `npm run keys:generate:pq`, then set `LICENSE_MLDSA_PRIVATE_KEY` and
    `LICENSE_MLDSA_PUBLIC_KEY` with `wrangler secret put` as the script prints.
@@ -130,8 +130,8 @@ installed.
   Worker, one request per guess. Grover needs the check to run on the
   attacker's own quantum hardware, so it doesn't apply. The key format is
   also the downloads Worker's (product repo).
-- **Dodo webhook HMAC-SHA256.** Already quantum-safe, and Dodo defines it.
-- **TLS, for visitors and to Resend and Dodo.** Terminated and originated by
+- **FastSpring webhook HMAC-SHA256.** Already quantum-safe, and FastSpring defines it.
+- **TLS, for visitors and to Resend and FastSpring.** Terminated and originated by
   Cloudflare; nothing in this repo selects algorithms. Per Cloudflare's
   documentation the edge negotiates hybrid post-quantum key agreement
   (X25519MLKEM768) with clients that offer it, on every plan, which protects

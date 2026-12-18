@@ -30,16 +30,20 @@ export type Env = {
   LICENSE_MLDSA_PUBLIC_KEY?: string;
   RESEND_API_KEY?: string;
 
-  // Dodo Payments (see wrangler.jsonc and DODO.md).
-  DODO_ENV: string; // "test" or "live"
-  DODO_PRODUCT_ID: string;
-  DODO_API_KEY?: string;
-  DODO_WEBHOOK_SECRET?: string;
-  // While DODO_ENV isn't "live": the only accounts (comma-separated emails)
-  // that may buy. Everyone else gets quote requests.
-  DODO_TESTERS?: string;
-  // Overrides the API base URL that DODO_ENV implies. Local tests only.
-  DODO_API_BASE_URL?: string;
+  // FastSpring (see wrangler.jsonc and FASTSPRING.md).
+  FASTSPRING_ENV: string; // "test" or "live"
+  // Product path of ADPassSync Professional, e.g. "adpasssync-professional".
+  FASTSPRING_PRODUCT: string;
+  // Storefront checkout sessions open on, e.g. "adargus.test.onfastspring.com/adpasssync".
+  FASTSPRING_STOREFRONT: string;
+  FASTSPRING_API_USERNAME?: string;
+  FASTSPRING_API_PASSWORD?: string;
+  FASTSPRING_WEBHOOK_SECRET?: string;
+  // While FASTSPRING_ENV isn't "live": the only accounts (comma-separated
+  // emails) that may buy. Everyone else gets quote requests.
+  FASTSPRING_TESTERS?: string;
+  // Overrides https://api.fastspring.com. Local tests only.
+  FASTSPRING_API_BASE_URL?: string;
   // The adpasssync-downloads Worker's D1, for full bloom filter keys.
   HASHDB_LICENSES?: D1Database;
 };

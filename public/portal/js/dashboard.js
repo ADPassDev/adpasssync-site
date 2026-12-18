@@ -24,8 +24,8 @@
   });
   document.getElementById('portal-btn').addEventListener('click', openBillingPortal);
 
-  // Must match the Dodo product (DODO_PRODUCT_ID): $5 per user per year.
-  // Dodo's checkout shows the final amount, with any tax.
+  // Must match the FastSpring product (FASTSPRING_PRODUCT): $5 per user per
+  // year. FastSpring's checkout shows the final amount, with any tax.
   const UNIT_PRICE_USD = 5;
   let billing = null;
   let pendingUsers = null;
@@ -66,10 +66,15 @@
     loading.classList.add('hidden');
     content.classList.remove('hidden');
 
-    // Back from Dodo's hosted checkout (its return_url).
+    // Back from FastSpring's checkout: either redirected here with
+    // ?checkout=done (if the storefront is set to), or the customer came
+    // back on their own in the same tab within the hour.
     const params = new URLSearchParams(location.search);
-    if (params.get('checkout') === 'done') {
-      history.replaceState(null, '', location.pathname);
+    let started = 0;
+    try { started = Number(sessionStorage.getItem('checkoutStarted')) || 0; } catch (err) { /* storage off */ }
+    if (params.get('checkout') === 'done' || Date.now() - started < 3600 * 1000) {
+      try { sessionStorage.removeItem('checkoutStarted'); } catch (err) { /* storage off */ }
+      if (params.has('checkout')) history.replaceState(null, '', location.pathname);
       if (!billing) {
         showAlert('info', 'Your payment is being confirmed. Refresh this page in a minute to see your updated plan.');
       } else if (!(billing.subscription && billing.subscription.live)) {
@@ -79,7 +84,7 @@
     }
   }
 
-  // ---- Plan and billing (Dodo Payments) ----
+  // ---- Plan and billing (FastSpring) ----
 
   function renderBilling(b) {
     billing = b;
@@ -92,7 +97,7 @@
       const yearly = money(sub.quantity * UNIT_PRICE_USD);
       html = '<p><span class="badge professional">professional</span> ' +
         escapeText(String(sub.quantity)) + ' active AD users, ' + escapeText(yearly) + ' per year.</p>';
-      if (sub.status === 'past_due' || sub.status === 'on_hold') {
+      if (sub.status === 'overdue') {
         html += '<div class="alert error" style="margin-top:1rem">Your last renewal payment didn\'t go through. ' +
           'Update your payment method under Manage billing' +
           (sub.paid_through ? '; your license runs until ' + escapeText(day(sub.paid_through)) : '') + '.</div>';
@@ -166,7 +171,9 @@
             : 'Checkout is unavailable right now. Please try again shortly.');
         return;
       }
-      // Dodo's hosted checkout; it sends the customer back here afterwards.
+      // FastSpring's checkout, on its storefront. Remember that it started,
+      // so the dashboard waits for the payment when the customer returns.
+      try { sessionStorage.setItem('checkoutStarted', String(Date.now())); } catch (err) { /* storage off */ }
       location.href = data.checkout_url;
       return;
     } catch (err) {
@@ -198,7 +205,7 @@
       }
       pendingUsers = users;
       const now = data.charge_now !== null && data.currency_code
-        ? minorUnits(data.charge_now, data.currency_code) : null;
+        ? majorUnits(data.charge_now, data.currency_code) : null;
       document.getElementById('users-preview').textContent =
         'Change to ' + users + ' users (' + money(users * UNIT_PRICE_USD) + ' per year). ' +
         (now !== null
@@ -255,7 +262,7 @@
     }
   }
 
-  // Dodo tells the site about payments by webhook, a moment after the
+  // FastSpring tells the site about payments by webhook, a moment after the
   // checkout itself; poll until the change shows, then redraw everything.
   async function waitForBilling(done) {
     for (let i = 0; i < 20; i++) {
@@ -275,11 +282,10 @@
     return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(usd);
   }
 
-  // Dodo amounts are in the currency's smallest unit (sent here as strings).
-  function minorUnits(amount, currency) {
-    const digits = new Intl.NumberFormat(undefined, { style: 'currency', currency: currency }).resolvedOptions().maximumFractionDigits;
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency })
-      .format(Number(amount) / Math.pow(10, digits));
+  // FastSpring amounts are in the currency's major unit (e.g. dollars), sent
+  // here as strings.
+  function majorUnits(amount, currency) {
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency }).format(Number(amount));
   }
 
   function renderDashboard(data) {
