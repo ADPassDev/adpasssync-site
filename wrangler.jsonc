@@ -6,6 +6,10 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
+	// Keep the <name>.pidclawbot.workers.dev address on: FastSpring's webhook
+	// is delivered there, because Bot Fight Mode on adpasssync.com blocks it
+	// (see FASTSPRING.md, section 4).
+	"workers_dev": true,
 	// Static assets (existing marketing site + portal HTML).
 	// run_worker_first ensures /api/* hits the Worker even if a static path
 	// would otherwise match. Everything else is served from public/ first
