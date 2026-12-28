@@ -34,7 +34,7 @@ export type Env = {
   FASTSPRING_ENV: string; // "test" or "live"
   // Product path of ADPassSync Professional, e.g. "adpasssync-professional".
   FASTSPRING_PRODUCT: string;
-  // Storefront checkout sessions open on, e.g. "adargus.test.onfastspring.com/adpasssync".
+  // Storefront checkout sessions open on, e.g. "adpasssync.test.onfastspring.com".
   FASTSPRING_STOREFRONT: string;
   FASTSPRING_API_USERNAME?: string;
   FASTSPRING_API_PASSWORD?: string;

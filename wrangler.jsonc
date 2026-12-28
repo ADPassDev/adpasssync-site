@@ -133,9 +133,10 @@
 		"FASTSPRING_ENV": "test",
 		// The Professional product's path: a yearly subscription at $5 per unit
 		// (user), e.g. "adpasssync-professional".
-		"FASTSPRING_PRODUCT": "",
+		"FASTSPRING_PRODUCT": "adpasssync-professional",
 		// Storefront host and path, without https://, matching FASTSPRING_ENV:
-		// e.g. "adargus.test.onfastspring.com/adpasssync" for test.
-		"FASTSPRING_STOREFRONT": ""
+		// "adpasssync.test.onfastspring.com" for test, "adpasssync.onfastspring.com"
+		// for live.
+		"FASTSPRING_STOREFRONT": "adpasssync.test.onfastspring.com"
 	}
 }

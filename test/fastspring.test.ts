@@ -174,7 +174,7 @@ test('purchasing stays off until every FastSpring setting is present, the webhoo
     FASTSPRING_API_USERNAME: 'u',
     FASTSPRING_API_PASSWORD: 'p',
     FASTSPRING_PRODUCT: 'adpasssync-professional',
-    FASTSPRING_STOREFRONT: 'adargus.test.onfastspring.com/adpasssync',
+    FASTSPRING_STOREFRONT: 'adpasssync.test.onfastspring.com',
     FASTSPRING_WEBHOOK_SECRET: 's',
   };
   assert.equal(fastspringConfigured(all), true);

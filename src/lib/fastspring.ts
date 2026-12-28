@@ -127,7 +127,7 @@ export async function createCheckoutSession(
   return { session_id: res.id, checkout_url: `${storefrontUrl(env)}/session/${seg(res.id)}` };
 }
 
-/** The storefront's base URL, e.g. https://adargus.test.onfastspring.com/adpasssync. */
+/** The storefront's base URL, e.g. https://adpasssync.test.onfastspring.com. */
 export function storefrontUrl(env: Env): string {
   const s = env.FASTSPRING_STOREFRONT.trim().replace(/\/+$/, '');
   return /^https:\/\//i.test(s) ? s : `https://${s}`;

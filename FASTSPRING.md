@@ -74,7 +74,7 @@ Content-Security-Policy stays as it is.
 
 Put the storefront's host and path, without `https://`, in
 `FASTSPRING_STOREFRONT` in `wrangler.jsonc`, the **test** one while testing,
-e.g. `adargus.test.onfastspring.com/adpasssync`.
+here `adpasssync.test.onfastspring.com`.
 
 If the storefront lets you set where buyers go after a completed order, use
 `https://adpasssync.com/portal/dashboard?checkout=done`. It's optional: the
@@ -213,8 +213,8 @@ Then:
 
 3. In the webhook's settings, switch "Get webhooks from" to **live**.
 4. In `wrangler.jsonc`, set `FASTSPRING_ENV` to `"live"` and
-   `FASTSPRING_STOREFRONT` to the live storefront (the same path without
-   `.test`), then deploy:
+   `FASTSPRING_STOREFRONT` to the live storefront
+   (`adpasssync.onfastspring.com`, the same host without `.test`), then deploy:
 
    ```bash
    npm run deploy
