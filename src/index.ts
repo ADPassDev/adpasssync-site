@@ -18,7 +18,7 @@ import adminRoutes from './routes/admin';
 import billingRoutes from './routes/billing';
 import downloadsRoutes from './routes/downloads';
 import mediaRoutes from './routes/media';
-import dodoRoutes from './routes/dodo';
+import fastspringRoutes from './routes/fastspring';
 import contactRoutes from './routes/contact';
 
 const app = new Hono<{ Bindings: Env; Variables: Variables }>();
@@ -76,9 +76,9 @@ app.route('/downloads', downloadsRoutes);
 // /support/). No auth: the pages that embed them are public too.
 app.route('/media', mediaRoutes);
 
-// Dodo Payments webhooks. No session: they're authenticated by their
-// webhook-signature header.
-app.route('/api/dodo', dodoRoutes);
+// FastSpring webhooks. No session: they're authenticated by their
+// X-FS-Signature header.
+app.route('/api/fastspring', fastspringRoutes);
 
 // Customer portal — must be signed in.
 const portalApp = new Hono<{ Bindings: Env; Variables: Variables }>();

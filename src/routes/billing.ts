@@ -1,6 +1,7 @@
-// Self-service billing for the signed-in customer, through Dodo Payments.
+// Self-service billing for the signed-in customer, through FastSpring.
 // Mounted at /api/portal/billing behind requireAuth. Nothing here grants
-// anything: the entitlement changes only when Dodo's webhook confirms a payment.
+// anything: the entitlement changes only when FastSpring's webhook confirms a
+// payment.
 
 import { Hono } from 'hono';
 import type { Customer, Env, Variables } from '../types';
@@ -8,25 +9,26 @@ import {
   MAX_PAID_USERS,
   MIN_PAID_USERS,
   billingOpenTo,
-  dodoConfigured,
+  fastspringConfigured,
   parsePaidUsers,
   type SubscriptionRecord,
 } from '../lib/billing';
 import {
-  DodoApiError,
+  FastSpringApiError,
   changeSubscriptionQuantity,
+  createAccountManagementUrl,
   createCheckoutSession,
-  createPortalSession,
-  findOrCreateDodoCustomer,
-} from '../lib/dodo';
+  findOrCreateAccount,
+} from '../lib/fastspring';
 import { getHashDbKey } from '../lib/hashdb-key';
 import { getEntitlement } from '../lib/db';
 import { effectiveEntitlement } from '../lib/license';
 
 const billing = new Hono<{ Bindings: Env; Variables: Variables }>();
 
-// Subscriptions that still renew (or could, once a payment goes through).
-const LIVE = new Set(['active', 'on_hold', 'past_due', 'paused']);
+// Subscriptions still running: renewing, waiting on a failed payment, paused,
+// or canceled but not yet at the end of the period paid for.
+const LIVE = new Set(['active', 'overdue', 'paused', 'canceled']);
 
 // GET /api/portal/billing
 // What the dashboard needs to show the plan: whether self-service purchasing
@@ -39,7 +41,7 @@ billing.get('/', async (c) => {
   const paid = effectiveEntitlement(await getEntitlement(c.env.DB, customer.id)).tier !== 'free';
   return c.json({
     enabled: closedFor(c.env, customer) === null,
-    environment: c.env.DODO_ENV === 'live' ? 'live' : 'test',
+    environment: c.env.FASTSPRING_ENV === 'live' ? 'live' : 'test',
     min_users: MIN_PAID_USERS,
     max_users: MAX_PAID_USERS,
     subscription: sub && {
@@ -57,9 +59,8 @@ billing.get('/', async (c) => {
 });
 
 // POST /api/portal/billing/checkout   { users }
-// Creates a Dodo checkout session for a new subscription and returns its
-// hosted checkout URL, which the dashboard redirects to. Dodo sends the
-// customer back to the dashboard afterwards.
+// Creates a FastSpring checkout session for a new subscription and returns
+// its URL on the storefront, which the dashboard redirects to.
 billing.post('/checkout', async (c) => {
   const customer = c.get('customer')!;
   const closed = closedFor(c.env, customer);
@@ -72,23 +73,19 @@ billing.post('/checkout', async (c) => {
     return c.json({ error: 'already_subscribed' }, 409);
   }
   try {
-    const dodoCustomerId = await dodoCustomerFor(c.env, customer);
-    const session = await createCheckoutSession(c.env, {
-      dodoCustomerId,
-      quantity: users,
-      customerId: customer.id,
-      returnUrl: `${dashboardUrl(c.env)}?checkout=done`,
-    });
+    const accountId = await accountFor(c.env, customer);
+    const session = await createCheckoutSession(c.env, { accountId, quantity: users, customerId: customer.id });
     return c.json({ checkout_url: session.checkout_url });
   } catch (e) {
-    return dodoFailure(c, 'checkout', e);
+    return billingFailure(c, 'checkout', e);
   }
 });
 
 // POST /api/portal/billing/users/preview   { users }
 // POST /api/portal/billing/users           { users }
-// Changes the user count on the current subscription; the difference for the
-// rest of the period is charged (or credited) now. The preview says how much.
+// Changes the user count on the current subscription, prorated for the rest
+// of the period. The preview says how much is charged now (in major units,
+// e.g. dollars), as FastSpring prices it.
 for (const [path, preview] of [['/users/preview', true], ['/users', false]] as const) {
   billing.post(path, async (c) => {
     const customer = c.get('customer')!;
@@ -106,35 +103,36 @@ for (const [path, preview] of [['/users/preview', true], ['/users', false]] as c
       const result = await changeSubscriptionQuantity(c.env, sub.id, users, preview);
       return c.json({ ok: true, users, ...result });
     } catch (e) {
-      return dodoFailure(c, preview ? 'quantity preview' : 'quantity change', e);
+      return billingFailure(c, preview ? 'quantity preview' : 'quantity change', e);
     }
   });
 }
 
 // POST /api/portal/billing/portal
-// A fresh link to Dodo's customer portal: payment method, invoices, cancel.
+// A fresh link to the customer's FastSpring account page: payment method,
+// invoices, cancel.
 billing.post('/portal', async (c) => {
   const customer = c.get('customer')!;
   const closed = closedFor(c.env, customer);
   if (closed) return c.json({ error: closed.error }, closed.status);
-  const row = await c.env.DB.prepare('SELECT dodo_customer_id FROM dodo_customers WHERE customer_id = ?1')
+  const row = await c.env.DB.prepare('SELECT fs_account_id FROM fastspring_accounts WHERE customer_id = ?1')
     .bind(customer.id)
-    .first<{ dodo_customer_id: string }>();
+    .first<{ fs_account_id: string }>();
   if (!row) return c.json({ error: 'no_billing_account' }, 404);
   try {
-    const url = await createPortalSession(c.env, row.dodo_customer_id, dashboardUrl(c.env));
+    const url = await createAccountManagementUrl(c.env, row.fs_account_id);
     return c.json({ url });
   } catch (e) {
-    return dodoFailure(c, 'portal session', e);
+    return billingFailure(c, 'account management link', e);
   }
 });
 
 /**
- * Why this customer can't use Dodo right now, if they can't: purchasing
+ * Why this customer can't use FastSpring right now, if they can't: purchasing
  * isn't configured, or it's test mode and they aren't a named tester.
  */
 function closedFor(env: Env, customer: Customer): { error: string; status: 403 | 503 } | null {
-  if (!dodoConfigured(env)) return { error: 'billing_not_configured', status: 503 };
+  if (!fastspringConfigured(env)) return { error: 'billing_not_configured', status: 503 };
   if (!billingOpenTo(env, customer.email)) return { error: 'billing_testers_only', status: 403 };
   return null;
 }
@@ -142,27 +140,24 @@ function closedFor(env: Env, customer: Customer): { error: string; status: 403 |
 /** The customer's subscription to show: the newest live one, else the newest. */
 async function currentSubscription(db: D1Database, customerId: string): Promise<SubscriptionRecord | null> {
   const res = await db
-    .prepare('SELECT * FROM dodo_subscriptions WHERE customer_id = ?1 ORDER BY created_at DESC')
+    .prepare('SELECT * FROM fastspring_subscriptions WHERE customer_id = ?1 ORDER BY created_at DESC')
     .bind(customerId)
     .all<SubscriptionRecord>();
   const rows = res.results ?? [];
   return rows.find((s) => LIVE.has(s.status) && s.refunded_at === null) ?? rows[0] ?? null;
 }
 
-async function dodoCustomerFor(env: Env, customer: Customer): Promise<string> {
-  const row = await env.DB.prepare('SELECT dodo_customer_id FROM dodo_customers WHERE customer_id = ?1')
+/** The customer's FastSpring account, found by email or created, and remembered. */
+async function accountFor(env: Env, customer: Customer): Promise<string> {
+  const row = await env.DB.prepare('SELECT fs_account_id FROM fastspring_accounts WHERE customer_id = ?1')
     .bind(customer.id)
-    .first<{ dodo_customer_id: string }>();
-  if (row) return row.dodo_customer_id;
-  const id = await findOrCreateDodoCustomer(env, customer.email, customer.company || customer.name);
-  await env.DB.prepare('INSERT OR IGNORE INTO dodo_customers (customer_id, dodo_customer_id) VALUES (?1, ?2)')
+    .first<{ fs_account_id: string }>();
+  if (row) return row.fs_account_id;
+  const id = await findOrCreateAccount(env, { email: customer.email, name: customer.name, company: customer.company });
+  await env.DB.prepare('INSERT OR IGNORE INTO fastspring_accounts (customer_id, fs_account_id) VALUES (?1, ?2)')
     .bind(customer.id, id)
     .run();
   return id;
-}
-
-function dashboardUrl(env: Env): string {
-  return `${env.PUBLIC_BASE_URL.replace(/\/+$/, '')}/portal/dashboard`;
 }
 
 async function readJson(req: Request): Promise<unknown> {
@@ -173,9 +168,9 @@ async function readJson(req: Request): Promise<unknown> {
   }
 }
 
-function dodoFailure(c: { json: (b: unknown, s: 502) => Response }, what: string, e: unknown): Response {
-  console.error(`dodo ${what} failed`, e);
-  return c.json({ error: 'billing_unavailable', code: e instanceof DodoApiError ? e.code : null }, 502);
+function billingFailure(c: { json: (b: unknown, s: 502) => Response }, what: string, e: unknown): Response {
+  console.error(`fastspring ${what} failed`, e);
+  return c.json({ error: 'billing_unavailable', code: e instanceof FastSpringApiError ? e.code : null }, 502);
 }
 
 export default billing;

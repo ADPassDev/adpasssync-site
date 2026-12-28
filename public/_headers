@@ -12,8 +12,8 @@
 /portal/*
   Cache-Control: private, no-store
 
-# The dashboard sends customers to Dodo Payments' hosted checkout and
-# customer portal by top-level navigation, so it needs no third-party
+# The dashboard sends customers to FastSpring's checkout and account
+# page by top-level navigation, so it needs no third-party
 # scripts or frames: the site-wide policy above covers it.
 
 # Self-hosted Inter font files (see /fonts/inter.css).
