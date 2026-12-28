@@ -99,9 +99,10 @@ npx wrangler secret put FASTSPRING_API_PASSWORD
 Developer Tools > Webhooks > Configuration > Add webhook:
 
 - Get webhooks from: **test** while testing (switch to **live** at go-live).
-- Add URL endpoint: `https://adpasssync.com/api/fastspring/webhook`, with an
-  **HMAC SHA256 Secret** (a long random string; generate one with
-  `openssl rand -base64 32`).
+- Add URL endpoint:
+  `https://adpasssync-site.pidclawbot.workers.dev/api/fastspring/webhook`,
+  with an **HMAC SHA256 Secret** (a long random string; generate one with
+  `openssl rand -base64 32`). See below for why it isn't on adpasssync.com.
 - Events: `order.completed`, `return.created`, `chargeback.created`, and the
   subscription events `subscription.activated`, `subscription.updated`,
   `subscription.canceled`, `subscription.uncanceled`,
@@ -115,6 +116,28 @@ Store the same secret:
 ```bash
 npx wrangler secret put FASTSPRING_WEBHOOK_SECRET
 ```
+
+### Why the webhook uses the workers.dev address
+
+Cloudflare's Bot Fight Mode on the adpasssync.com zone blocks FastSpring's
+webhook deliveries with a 403 before they reach the Worker: they come from
+FastSpring's servers on AWS, which Bot Fight Mode treats as bots. On the Free
+plan Bot Fight Mode can't make exceptions, so the webhook points at the
+Worker's own `workers.dev` address instead, which the zone's security settings
+don't cover. The same code answers there, and every delivery still has to
+carry a valid `X-FS-Signature`, so this is no less safe.
+
+- Keep the workers.dev route on. `wrangler.jsonc` sets `"workers_dev": true`
+  so deploys don't turn it off; don't disable it in the Cloudflare dashboard
+  (Worker > Settings > Domains & Routes) either, or webhooks stop arriving.
+- To move the webhook back to `https://adpasssync.com/api/fastspring/webhook`,
+  either turn Bot Fight Mode off, or, on a paid plan (Super Bot Fight Mode),
+  add a WAF custom rule that skips bot protection for
+  `http.request.uri.path eq "/api/fastspring/webhook"`. Then change the URL in
+  FastSpring and check the next delivery gets a 202.
+- A delivery that gets a 403 with no JSON body was blocked by Cloudflare, not
+  by the site: the site answers 401, 400, 500 or 202. Check Security > Events
+  on the zone to see which service blocked it.
 
 ## 5. Environment
 
@@ -211,7 +234,8 @@ Then:
    npx wrangler d1 execute adpasssync-db --remote --command "DELETE FROM fastspring_events; DELETE FROM fastspring_orders; DELETE FROM fastspring_subscriptions; DELETE FROM fastspring_accounts;"
    ```
 
-3. In the webhook's settings, switch "Get webhooks from" to **live**.
+3. In the webhook's settings, switch "Get webhooks from" to **live**. Keep
+   the URL endpoint on the workers.dev address (see section 4).
 4. In `wrangler.jsonc`, set `FASTSPRING_ENV` to `"live"` and
    `FASTSPRING_STOREFRONT` to the live storefront
    (`adpasssync.onfastspring.com`, the same host without `.test`), then deploy:
