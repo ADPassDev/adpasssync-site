@@ -48,9 +48,14 @@ async function call<T>(env: Env, method: string, path: string, body?: unknown): 
     // Non-JSON error page; reported below.
   }
   if (!res.ok) {
-    const err = (parsed ?? {}) as { error?: unknown; message?: string };
-    const detail = err.message ?? (err.error ? JSON.stringify(err.error) : text.slice(0, 200));
-    throw new FastSpringApiError(res.status, 'http_error', detail);
+    // A JSON error is FastSpring's own explanation ('api_error'); anything
+    // else (an HTML error page, say) is reported as a bare 'http_error'.
+    const err = parsed && typeof parsed === 'object' ? (parsed as { error?: unknown; message?: unknown }) : null;
+    if (err && (err.error !== undefined || typeof err.message === 'string')) {
+      const detail = err.error !== undefined ? errorText(err.error) : String(err.message);
+      throw new FastSpringApiError(res.status, 'api_error', detail);
+    }
+    throw new FastSpringApiError(res.status, 'http_error', text.slice(0, 200));
   }
   return parsed as T;
 }
@@ -161,10 +166,22 @@ type SubscriptionUpdateResponse = {
   }[];
 };
 
+type EstimateResponse = {
+  isProratable?: boolean | null;
+  prorationStatus?: string | null;
+  currency?: string | null;
+  amountDue?: { totalAmountDue?: number | string | null; currency?: string | null } | null;
+};
+
 /**
  * Changes the subscription's user count, prorated for the rest of the
  * period. With `preview`, changes nothing and returns what would be charged
  * (in major units, e.g. dollars).
+ *
+ * The preview uses FastSpring's estimate endpoint, which also says whether
+ * the change can be prorated at all, and if not, why (its prorationStatus,
+ * e.g. no default payment method): that reason is thrown as 'not_proratable'
+ * so the customer sees it before trying the change.
  */
 export async function changeSubscriptionQuantity(
   env: Env,
@@ -172,26 +189,28 @@ export async function changeSubscriptionQuantity(
   quantity: number,
   preview: boolean,
 ): Promise<{ charge_now: string | null; currency_code: string | null }> {
+  if (preview) {
+    const est = await call<EstimateResponse>(env, 'POST', '/subscriptions/estimate', {
+      subscription: subscriptionId,
+      product: env.FASTSPRING_PRODUCT,
+      quantity,
+      prorate: true,
+    });
+    if (est?.isProratable === false) {
+      throw new FastSpringApiError(400, 'not_proratable', est.prorationStatus || 'not eligible for proration');
+    }
+    const amount = est?.amountDue?.totalAmountDue;
+    const n = typeof amount === 'string' ? Number(amount) : amount;
+    return {
+      charge_now: typeof n === 'number' && Number.isFinite(n) ? String(n) : null,
+      currency_code: est?.amountDue?.currency ?? est?.currency ?? null,
+    };
+  }
   const res = await call<SubscriptionUpdateResponse>(env, 'POST', '/subscriptions', {
-    subscriptions: [
-      {
-        subscription: subscriptionId,
-        product: env.FASTSPRING_PRODUCT,
-        quantity,
-        prorate: true,
-        ...(preview ? { preview: true } : {}),
-      },
-    ],
+    subscriptions: [{ subscription: subscriptionId, product: env.FASTSPRING_PRODUCT, quantity, prorate: true }],
   });
   checkResults('subscription_update', res?.subscriptions);
-  if (!preview) return { charge_now: null, currency_code: null };
-  const item = res?.subscriptions?.[0];
-  const amount = item?.proration?.chargeAmount;
-  const n = typeof amount === 'string' ? Number(amount) : amount;
-  return {
-    charge_now: typeof n === 'number' && Number.isFinite(n) ? String(n) : null,
-    currency_code: item?.proration?.currency ?? item?.currency ?? null,
-  };
+  return { charge_now: null, currency_code: null };
 }
 
 /** The subscription as FastSpring has it now; null if there's no such subscription. */
