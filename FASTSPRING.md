@@ -196,10 +196,13 @@ settle them:
   checkout for a session made with `POST /sessions`;
 - that `GET /subscriptions/{id}` returns `next` (or `nextInSeconds`) and,
   once canceled, `deactivationDate`; the code also reads `nextChargeDate`;
-- that a quantity change with `prorate: true` charges the difference at once,
-  and `preview: true` returns it as `proration.chargeAmount`. If the preview
-  has no amount, the dashboard says "the difference is settled now" instead
-  of a figure;
+- that a quantity change with `prorate: true` charges the difference at once
+  (confirmed in test). The dashboard prices it first with
+  `POST /subscriptions/estimate`, reading `amountDue.totalAmountDue`. When
+  FastSpring won't prorate the subscription, `isProratable` is false and the
+  dashboard shows its `prorationStatus` (for example, no default payment
+  method) instead of a price. If the estimate has no amount, the dashboard
+  says "the difference is settled now" instead of a figure;
 - that `subscription.charge.completed` carries `order` and `sequence`, and
   that a renewal's `sequence` is one more than the period before. A renewal
   is the first charge recorded for its `sequence`; if that's wrong, a full
@@ -259,3 +262,6 @@ Then:
    ```bash
    npx wrangler secret delete DODO_WEBHOOK_SECRET
    ```
+
+   Delete any `PADDLE_*` secrets left from before Dodo the same way;
+   `npx wrangler secret list` shows what's there (names only).

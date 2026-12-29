@@ -134,13 +134,13 @@
 		// turn self-service purchasing off (the dashboard falls back to quote
 		// requests). It's also off while any FASTSPRING_* secret is missing, so
 		// payments can't be taken that never become licenses. See FASTSPRING.md.
-		"FASTSPRING_ENV": "test",
+		"FASTSPRING_ENV": "live",
 		// The Professional product's path: a yearly subscription at $5 per unit
 		// (user), e.g. "adpasssync-professional".
 		"FASTSPRING_PRODUCT": "adpasssync-professional",
 		// Storefront host and path, without https://, matching FASTSPRING_ENV:
 		// "adpasssync.test.onfastspring.com" for test, "adpasssync.onfastspring.com"
 		// for live.
-		"FASTSPRING_STOREFRONT": "adpasssync.test.onfastspring.com"
+		"FASTSPRING_STOREFRONT": "adpasssync.onfastspring.com"
 	}
 }
