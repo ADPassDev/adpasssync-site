@@ -178,8 +178,8 @@ function billingFailure(c: { json: (b: unknown, s: 502) => Response }, what: str
     {
       error: 'billing_unavailable',
       code: fs?.code ?? null,
-      // Only FastSpring's per-item refusals: an HTTP-level error can be an HTML page.
-      reason: fs && fs.code.endsWith('_failed') ? fs.detail.slice(0, 300) : null,
+      // Only FastSpring's own explanations: a bare HTTP error can be an HTML page.
+      reason: fs && fs.code !== 'http_error' && fs.code !== 'not_configured' ? fs.detail.slice(0, 300) : null,
     },
     502,
   );
