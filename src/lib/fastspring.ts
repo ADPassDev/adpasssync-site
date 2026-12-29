@@ -14,7 +14,7 @@ export class FastSpringApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
-    detail: string,
+    readonly detail: string,
   ) {
     super(`FastSpring API ${status} ${code}: ${detail}`);
   }
@@ -55,10 +55,28 @@ async function call<T>(env: Env, method: string, path: string, body?: unknown): 
   return parsed as T;
 }
 
-/** FastSpring reports per-item failures inside a 200 response; turn those into errors. */
+/**
+ * FastSpring reports per-item failures inside a 200 response, as
+ * `"result": "error"` with an `error` object; turn those into errors. Any
+ * other result (a preview's, say) without an `error` counts as success.
+ */
 function checkResults(what: string, items: { result?: string; error?: unknown }[] | undefined): void {
-  const bad = (items ?? []).find((i) => i.result && i.result !== 'success');
-  if (bad) throw new FastSpringApiError(400, `${what}_failed`, JSON.stringify(bad.error ?? bad));
+  const bad = (items ?? []).find(
+    (i) => (i.error !== undefined && i.error !== null) || i.result === 'error' || i.result === 'failure',
+  );
+  if (bad) throw new FastSpringApiError(400, `${what}_failed`, errorText(bad.error ?? bad));
+}
+
+/** FastSpring's error as one readable line: its `error` object is { field: message, ... }. */
+function errorText(err: unknown): string {
+  if (typeof err === 'string') return err;
+  if (err && typeof err === 'object') {
+    const parts = Object.entries(err as Record<string, unknown>).map(([k, v]) =>
+      typeof v === 'string' ? `${k}: ${v}` : `${k}: ${JSON.stringify(v)}`,
+    );
+    if (parts.length) return parts.join('; ');
+  }
+  return JSON.stringify(err);
 }
 
 const seg = encodeURIComponent;
