@@ -200,7 +200,10 @@
       if (!res.ok) {
         showAlert('error', data.error === 'no_change' ? 'That is your current number of users.'
           : data.error === 'invalid_users' ? 'Enter a whole number of users from 51 to 100,000.'
-            : 'Could not price the change right now. Please try again shortly.');
+            : data.error === 'no_active_subscription'
+              ? 'Your subscription isn\'t active (cancelled, refunded or awaiting payment), so its users can\'t be changed.'
+              : data.reason ? 'FastSpring could not price the change: ' + data.reason
+                : 'Could not price the change right now. Please try again shortly.');
         return;
       }
       pendingUsers = users;
@@ -233,7 +236,8 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        showAlert('error', 'Could not change your users (' + (data.error || res.status) + ').');
+        showAlert('error', data.reason ? 'FastSpring could not change your users: ' + data.reason
+          : 'Could not change your users (' + (data.error || res.status) + ').');
         return;
       }
       document.getElementById('users-confirm').classList.add('hidden');

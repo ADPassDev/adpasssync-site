@@ -168,9 +168,21 @@ async function readJson(req: Request): Promise<unknown> {
   }
 }
 
+// The reason goes on the log's first line (not just in the stack), and to the
+// signed-in customer: FastSpring's message about their own subscription,
+// e.g. why a user count can't be changed, which they can act on.
 function billingFailure(c: { json: (b: unknown, s: 502) => Response }, what: string, e: unknown): Response {
-  console.error(`fastspring ${what} failed`, e);
-  return c.json({ error: 'billing_unavailable', code: e instanceof FastSpringApiError ? e.code : null }, 502);
+  const fs = e instanceof FastSpringApiError ? e : null;
+  console.error(`fastspring ${what} failed: ${e instanceof Error ? e.message : String(e)}`, e);
+  return c.json(
+    {
+      error: 'billing_unavailable',
+      code: fs?.code ?? null,
+      // Only FastSpring's per-item refusals: an HTTP-level error can be an HTML page.
+      reason: fs && fs.code.endsWith('_failed') ? fs.detail.slice(0, 300) : null,
+    },
+    502,
+  );
 }
 
 export default billing;
